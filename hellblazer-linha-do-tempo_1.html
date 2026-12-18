@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hellblazer: linha do tempo dos arcos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0a09; --bg2:#15110e; --card:#1b1612; --card2:#231c16;
+  --ink:#efe6d8; --dim:#a8998a; --mute:#6f6357;
+  --ember:#ff7a2f; --ember2:#ffb15c; --blood:#b3261e; --smoke:#3a312a;
+  --gap:#5b524a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{
+  font-family:"Crimson Pro",Georgia,serif;font-size:18px;line-height:1.55;
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgba(255,122,47,.10), transparent 60%),
+    radial-gradient(700px 600px at -10% 30%, rgba(179,38,30,.10), transparent 60%),
+    var(--bg);
+  min-height:100vh;
+}
+.wrap{max-width:880px;margin:0 auto;padding:56px 22px 80px}
+header{text-align:center;margin-bottom:36px}
+.sigil{width:64px;height:64px;margin:0 auto 14px;display:block}
+h1{font-family:Cinzel,serif;font-weight:700;letter-spacing:.14em;font-size:clamp(30px,6vw,52px);margin:0;
+  color:var(--ink);text-shadow:0 0 24px rgba(255,122,47,.35)}
+h1 span{color:var(--ember)}
+.sub{color:var(--dim);font-style:italic;margin:8px 0 0}
+.controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:28px 0 8px}
+.btn{font-family:Cinzel,serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase;
+  background:transparent;color:var(--dim);border:1px solid var(--smoke);border-radius:999px;
+  padding:8px 14px;cursor:pointer;transition:.2s}
+.btn:hover{color:var(--ink);border-color:var(--ember)}
+.btn.on{background:var(--ember);color:#1a0d05;border-color:var(--ember)}
+.legend{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;color:var(--mute);font-size:14px;margin-bottom:30px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+
+.timeline{position:relative;padding-left:44px}
+.timeline:before{content:"";position:absolute;left:15px;top:6px;bottom:6px;width:2px;
+  background:linear-gradient(var(--ember),var(--blood) 55%,var(--smoke))}
+.era{position:relative;margin:34px 0 14px}
+.era h2{font-family:Cinzel,serif;font-size:15px;letter-spacing:.2em;text-transform:uppercase;color:var(--ember2);margin:0}
+.era p{margin:2px 0 0;color:var(--mute);font-size:15px}
+.era:before{content:"";position:absolute;left:-36px;top:3px;width:16px;height:16px;transform:rotate(45deg);
+  background:var(--bg);border:2px solid var(--ember2)}
+
+.arc{position:relative;margin:10px 0}
+.arc:before{content:"";position:absolute;left:-34px;top:22px;width:12px;height:12px;border-radius:50%;
+  background:var(--ember);box-shadow:0 0 0 4px var(--bg),0 0 14px rgba(255,122,47,.7);transition:.25s}
+.arc.gap:before{background:var(--bg);border:2px dashed var(--gap);box-shadow:0 0 0 4px var(--bg)}
+.arc.milestone:before{background:var(--ink);box-shadow:0 0 0 4px var(--bg)}
+.arc.open:before{transform:scale(1.35)}
+
+.head{width:100%;display:flex;align-items:center;gap:14px;text-align:left;cursor:pointer;
+  background:linear-gradient(180deg,var(--card2),var(--card));color:inherit;font:inherit;
+  border:1px solid var(--smoke);border-radius:12px;padding:14px 18px;transition:.2s}
+.head:hover{border-color:rgba(255,122,47,.6)}
+.arc.open .head{border-color:var(--ember);border-bottom-left-radius:0;border-bottom-right-radius:0;
+  box-shadow:0 0 22px rgba(255,122,47,.12)}
+.arc.gap .head{background:transparent;border-style:dashed;border-color:var(--gap)}
+.t{flex:1;min-width:0}
+.t b{display:block;font-family:Cinzel,serif;font-weight:500;font-size:19px;letter-spacing:.03em}
+.t small{color:var(--dim);font-size:15px}
+.arc.gap .t b{color:var(--dim)}
+.range{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--ember2);
+  border:1px solid rgba(255,177,92,.35);border-radius:6px;padding:3px 8px;white-space:nowrap}
+.arc.gap .range{color:var(--gap);border-color:var(--gap)}
+.chev{width:18px;height:18px;flex:none;color:var(--dim);transition:transform .25s}
+.arc.open .chev{transform:rotate(180deg);color:var(--ember)}
+
+.body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
+.arc.open .body{grid-template-rows:1fr}
+.body>div{overflow:hidden}
+.inner{border:1px solid var(--ember);border-top:none;border-radius:0 0 12px 12px;
+  background:var(--bg2);padding:16px 18px 18px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--dim);margin-bottom:12px}
+.meta em{color:var(--ink);font-style:normal}
+.issues{display:flex;flex-direction:column;gap:4px;margin:0;padding:0;list-style:none}
+.iss{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:8px;cursor:pointer;
+  background:var(--card2);border:1px solid var(--smoke);
+  opacity:0;transform:translateY(4px);transition:opacity .25s, transform .25s, border-color .2s, background .2s}
+.arc.open .iss{opacity:1;transform:none}
+.iss:hover{border-color:rgba(255,122,47,.6)}
+.iss input{appearance:none;-webkit-appearance:none;flex:none;width:20px;height:20px;margin:0;cursor:pointer;
+  border:1.5px solid var(--dim);border-radius:5px;display:grid;place-content:center;transition:.15s}
+.iss input:checked{background:var(--ember);border-color:var(--ember)}
+.iss input:checked::after{content:"";width:5px;height:10px;border:solid #1a0d05;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.iss input:focus-visible{outline:2px solid var(--ember2);outline-offset:2px}
+.iss .n{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--ember2);min-width:38px}
+.iss .nm{flex:1;min-width:0;font-size:16px;line-height:1.3}
+.iss.read{background:transparent}
+.iss.read .nm{color:var(--mute);text-decoration:line-through;text-decoration-color:rgba(255,122,47,.5)}
+.iss.read .n{color:var(--mute)}
+.iss.x{border-style:dashed}
+.iss.x .nm::after{content:" · fora da coletânea";color:var(--mute);font-style:italic;font-size:14px}
+.arcbar{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.arcbar .mini{flex:1;height:4px;border-radius:4px;background:var(--smoke);overflow:hidden}
+.arcbar .mini i{display:block;height:100%;width:0;background:var(--ember);transition:width .3s}
+.arcbar button{font-family:Cinzel,serif;font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  background:transparent;color:var(--dim);border:1px solid var(--smoke);border-radius:999px;padding:5px 10px;cursor:pointer}
+.arcbar button:hover{color:var(--ink);border-color:var(--ember)}
+.prog{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--dim);white-space:nowrap}
+.arc.done .prog{color:var(--ember2)}
+.arc.done:before{background:var(--ember2);box-shadow:0 0 0 4px var(--bg),0 0 18px rgba(255,177,92,.9)}
+.arc.done .t b::after{content:" ✓";color:var(--ember2)}
+.total{max-width:420px;margin:22px auto 0;text-align:center}
+.total .bar{height:8px;border-radius:8px;background:var(--card2);border:1px solid var(--smoke);overflow:hidden}
+.total .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blood),var(--ember),var(--ember2));transition:width .4s}
+.total p{margin:8px 0 0;font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--dim)}
+.total p b{color:var(--ember2);font-weight:600}
+.btn.alt{border-style:dashed}
+.note{margin:12px 0 0;font-size:15px;color:var(--mute);font-style:italic}
+footer{margin-top:48px;text-align:center;color:var(--mute);font-size:14px}
+footer a{color:var(--ember2)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <svg class="sigil" viewBox="0 0 64 64" aria-hidden="true">
+    <circle cx="32" cy="32" r="29" fill="none" stroke="#ff7a2f" stroke-width="1.5"/>
+    <circle cx="32" cy="32" r="22" fill="none" stroke="#b3261e" stroke-width="1"/>
+    <path d="M32 6 L47 52 L8 23 L56 23 L17 52 Z" fill="none" stroke="#ffb15c" stroke-width="1.2"/>
+  </svg>
+  <h1>HELL<span>BLAZER</span></h1>
+  <p class="sub">Linha do tempo dos arcos · DC Comics, 1988 · Vertigo, 1993 – 2013</p>
+  <div class="controls" id="filters">
+    <button class="btn on" data-f="all">Tudo</button>
+    <button class="btn" data-f="delano">Delano</button>
+    <button class="btn" data-f="ennis">Ennis</button>
+    <button class="btn" data-f="meio">Fase do meio</button>
+    <button class="btn" data-f="final">Fase final</button>
+    <button class="btn" id="toggleAll">Abrir todos</button>
+    <button class="btn alt" id="hideRead">Ocultar lidos</button>
+  </div>
+  <div class="total" aria-live="polite">
+    <div class="bar"><i id="totBar"></i></div>
+    <p><b id="totN">0</b> de 300 edições lidas · <span id="totP">0%</span></p>
+  </div>
+  <div class="legend">
+    <span><i style="background:#ff7a2f"></i>Arco confirmado</span>
+    <span><i style="background:#efe6d8"></i>Marco da série</span>
+    <span><i style="background:#ffb15c;box-shadow:0 0 8px #ffb15c"></i>Arco lido por completo</span>
+  </div>
+</header>
+<main class="timeline" id="tl"></main>
+<footer>
+  Clique num arco para ver as edições e marque as que já leu. O progresso fica salvo neste navegador.<br>
+  Fontes: <a href="https://dcuguide.com/Hellblazer_Title_Index">DCU Guide (títulos)</a> ·
+  <a href="https://www.wikipedia.org/wiki/Hellblazer">Wikipedia</a> ·
+  <a href="https://comicvine.gamespot.com/hellblazer/4050-4008/">Comic Vine</a> ·
+  <a href="https://www.hoopladigital.com/series/hellblazer/1366910418">Hoopla</a>
+</footer>
+</div>
+
+<script>
+const TITLES={"1": "Hunger", "2": "Feast of Friends", "3": "Going for It", "4": "Waiting for the Man", "5": "When Johnny Comes Marching Home", "6": "Extreme Prejudice", "7": "Ghosts in the Machine", "8": "Intensive Care", "9": "Shot To Hell", "10": "Sex and Death", "11": "Newcastle: A Taste of Things to Come", "12": "The Devil You Know...", "13": "On the Beach", "14": "The Fear Machine, Part I: Touching the Earth", "15": "The Fear Machine, Part II: Shepherd's Warning", "16": "The Fear Machine, Part III: Rough Justice", "17": "The Fear Machine, Part IV: Fellow Travellers", "18": "The Fear Machine, Part V: Hate Mail & Love Letters", "19": "The Fear Machine, Part VI: The Broken Man", "20": "The Fear Machine, Part VII: Betrayal", "21": "The Fear Machine, Part VIII: The God of All Gods", "22": "The Fear Machine, Part IX: Balance", "23": "Larger than Life", "24": "The Family Man", "25": "Early Warning", "26": "How I Learned to Love the Bomb", "27": "Hold Me", "28": "Thicker Than Water", "29": "Sick at Heart", "30": "Fatality", "31": "Mourning of the Magician", "32": "New Tricks", "33": "Sundays are Different", "34": "The Bogeyman", "35": "Dead-Boy's Heart", "36": "The Undiscovered Country...", "37": "Man's Work", "38": "Boy's Games", "39": "The Hanged Man", "40": "The Magus", "41": "Dangerous Habits, Part 1: The Beginning of the End", "42": "Dangerous Habits, Part 2: A Drop of the Hard Stuff", "43": "Dangerous Habits, Part 3: Friends in High Places", "44": "Dangerous Habits, Part 4: My Way", "45": "Dangerous Habits, Part 5: The Sting", "46": "Dangerous Habits, Part 6: Falling Into Hell", "47": "The Pub Where I Was Born", "48": "Love Kills", "49": "Lord of the Dance", "50": "Remarkable Lives", "51": "Counting to Ten", "52": "Royal Blood, Part 1: The Players", "53": "Royal Blood, Part 2: Revelations", "54": "Royal Blood, Part 3: The Good Old Days", "55": "Royal Blood, Part 4: Dog Eat Dog", "56": "This is the Diary of Danny Drake", "57": "Mortal Clay", "58": "Body and Soul", "59": "Fallen Women", "60": "Nativity Infernal", "61": "She's Buying a Stairway to Heaven", "62": "End of the Line", "63": "Forty", "64": "Fear and Loathing, Part 1: For God and Country", "65": "Fear and Loathing, Part 2: London Kills Me", "66": "Fear and Loathing, Part 3: Down To Earth", "67": "Dear John", "68": "Down All the Days", "69": "Rough Trade", "70": "Heartland", "71": "Finest Hour", "72": "Damnation's Flame, Part 1: Brave New World", "73": "Damnation's Flame, Part 2: Broadway the Hard Way", "74": "Damnation's Flame, Part 3: Trail of Tears", "75": "Damnation's Flame, Part 4: Hail To The Chief", "76": "Confessions of an Irish Rebel", "77": "And the Crowd Goes Wild", "78": "Rake at the Gates of Hell, Part One", "79": "Rake at the Gates of Hell, Part Two", "80": "Rake at the Gates of Hell, Part Three", "81": "Rake at the Gates of Hell, Part Four", "82": "Rake at the Gates of Hell, Part Five", "83": "Rake at the Gates of Hell, Part Six", "84": "In Another Part of Hell", "85": "Warped Notions, Part 1: The Delicate Power of Terror", "86": "Warped Notions, Part 2", "87": "Warped Notions, Part 3: The Shout", "88": "Warped Notions, Part 4: Mountain of Madness", "89": "Dreamtime", "90": "Dangerous Ground", "91": "Riding The Green Lanes", "92": "Critical Mass 1: Bait", "93": "Critical Mass 2: Troubled Waters", "94": "Critical Mass 3: The Devil and the Deep Blue Sea", "95": "Critical Mass 4: Coming Up For Air", "96": "Critical Mass 5: Hook, Line And Sinker", "97": "The Nature of the Beast", "98": "Walking The Dog", "99": "Punkin' Up The Great Outdoors", "100": "Sins of the Father", "101": "Football: It's A Funny Old Game", "102": "Difficult Beginnings, Part 1: The Single Sided Coin", "103": "Difficult Beginnings, Part 2: The Trouble With Worms", "104": "Difficult Beginnings, Part 3: The Darkening of the Light", "105": "A Taste of Heaven", "106": "In the Line of Fire, Part 1", "107": "In the Line of Fire, Part 2", "108": "Days of Wine and Roses", "109": "The Wild Hunt", "110": "Last Man Standing, Part One: A Different Kind of Tension", "111": "Last Man Standing, Part Two: No More Heroes", "112": "Last Man Standing, Part Three: Human Punk", "113": "Last Man Standing, Part Four: You're Just a...", "114": "Last Man Standing, Part Five: No One is Innocent", "115": "In The Red Corner", "116": "Widdershins, Part One", "117": "Widdershins, Part Two", "118": "Life And Death And Taxis", "119": "Undertow", "120": "Desperately Seeking Something", "121": "Up The Down Staircase, Part One", "122": "Up The Down Staircase, Part Two", "123": "Up The Down Staircase, Part Three", "124": "Up The Down Staircase, Part Four", "125": "How To Play With Fire, Part One: Blowing On The Embers", "126": "How To Play With Fire, Part Two: Fanning The Flames", "127": "How To Play With Fire, Part Three: Burning Down The House", "128": "How To Play With Fire, Part Four: Sifting Through The Ashes", "129": "Son of Man, Part One", "130": "Son of Man, Part Two", "131": "Son of Man, Part Three", "132": "Son of Man, Part Four", "133": "Son of Man, Part Five", "134": "Haunted 1", "135": "Haunted 2", "136": "Haunted 3", "137": "Haunted 4", "138": "Haunted 5", "139": "Haunted 6", "140": "Locked", "141": "The Crib", "142": "Setting Sun", "143": "Telling Tales", "144": "Ashes and Honey, Part One", "145": "Ashes and Honey, Part Two", "146": "Hard Time, Part One", "147": "Hard Time, Part Two", "148": "Hard Time, Part Three", "149": "Hard Time, Part Four", "150": "Hard Time, Conclusion", "151": "Good Intentions, Part One", "152": "Good Intentions, Part Two", "153": "Good Intentions, Part Three", "154": "Good Intentions, Part Four", "155": "Good Intentions, Part Five", "156": "Good Intentions, Conclusion", "157": "...And Buried?", "158": "...Freezes Over, Part One", "159": "...Freezes Over, Part Two", "160": "...Freezes Over, Part Three", "161": "...Freezes Over, Conclusion", "162": "Lapdogs and Englishmen, Part One", "163": "Lapdogs and Englishmen, Part Two", "164": "Highwater, Part One", "165": "Highwater, Part Two", "166": "Highwater, Part Three", "167": "Highwater, Part Four", "168": "A Fresh Coat of Red Paint", "169": "Chasing Demons", "170": "Ashes and Dust in the City of Angels, Part One", "171": "Ashes and Dust in the City of Angels, Part Two", "172": "Ashes and Dust in the City of Angels, Part Three", "173": "Ashes and Dust in the City of Angels, Part Four", "174": "Ashes and Dust in the City of Angels, Part Five", "175": "High on Life, Part One", "176": "High on Life, Part Two", "177": "Red Sepulchre, Part One", "178": "Red Sepulchre, Part Two", "179": "Red Sepulchre, Part Three", "180": "Red Sepulchre, Part Four", "181": "The Game of Cat and Mouse", "182": "Black Flowers, Part One", "183": "Black Flowers, Part Two", "184": "Third Worlds, Part One: The Wild Card", "185": "Third Worlds, Part Two: Ordeal", "186": "Third Worlds, Part Three: The Pit", "187": "Bred in the Bone, Part 1", "188": "Bred in the Bone, Part 2", "189": "Staring at the Wall, Part One", "190": "Staring at the Wall, Part Two", "191": "Staring at the Wall, Part 3", "192": "Staring at the Wall, Part 4", "193": "Staring at the Wall, Conclusion", "194": "Ward 24", "195": "Out of Season, Part 1", "196": "Out of Season, Part 2", "197": "Stations of the Cross, Part One", "198": "Stations of the Cross, Part Two", "199": "Stations of the Cross, Part Three", "200": "Happy Families", "201": "Event Horizon", "202": "Reasons to Be Cheerful, Part 1", "203": "Reasons to Be Cheerful, Part 2", "204": "Reasons to Be Cheerful, Part 3", "205": "Reasons to Be Cheerful, Part 4", "206": "Cross Purpose", "207": "Down In the Ground Where the Dead Men Go, Part 1", "208": "Down In the Ground Where the Dead Men Go, Part 2", "209": "Down In the Ground Where the Dead Men Go, Part 3", "210": "Down In the Ground Where the Dead Men Go, Part 4", "211": "Down In the Ground Where the Dead Men Go, Part 5", "212": "Down In the Ground Where the Dead Men Go, Conclusion", "213": "The Gift", "214": "R.S.V.P., Part 1", "215": "R.S.V.P., Part 2", "216": "Empathy is the Enemy, Chapter 1", "217": "Empathy is the Enemy, Chapter 2", "218": "Empathy is the Enemy, Chapter 3", "219": "Empathy is the Enemy, Chapter 4", "220": "Empathy is the Enemy, Chapter 5", "221": "Empathy is the Enemy, Chapter 6", "222": "Empathy is the Enemy, Conclusion", "223": "The Season of the Zealot", "224": "The Red Right Hand, Chapter 1", "225": "The Red Right Hand, Chapter 2", "226": "The Red Right Hand, Chapter 3", "227": "The Red Right Hand, Chapter 4", "228": "The Red Right Hand, Conclusion", "229": "With a Little Help for my Friend", "230": "In at the Deep End, Part 1", "231": "In at the Deep End, Part 2", "232": "Wheels of Chance, Systems of Control", "233": "Wheels of Chance, Systems of Control, Part 2", "234": "Joyride, Part I", "235": "Joyride, Part II", "236": "Joyride, Part III", "237": "Joyride, Part IV", "238": "The Smoke", "239": "The Passage", "240": "The Laughing Magician, Part One", "241": "The Laughing Magician, Part Two", "242": "The Laughing Magician, Conclusion", "243": "The Mortification of the Flesh, Part One", "244": "The Mortification of the Flesh, Part Two", "245": "Newcastle Calling, Part One", "246": "Newcastle Calling, Part Two", "247": "The Roots of Coincidence, Part One", "248": "The Roots of Coincidence, Part Two", "249": "The Roots of Coincidence, Part Three", "250": "Happy New Fucking Year", "251": "Scab, Part One: Secrets and Lies", "252": "Scab, Part Two: Under the Skin", "253": "Scab, Part Three: Infectious", "254": "Regeneration, Part One: Plague Doctor", "255": "Regeneration, Part Two: Unquiet Spirit", "256": "Hooked, Part One: There's Something About Phoebe", "257": "Hooked, Part Two: Temptation", "258": "Hooked, Part Three: Epiphany", "259": "The Cottage", "260": "The Long Crap Friday", "261": "India, Part One: White Man's Burden", "262": "India, Part Two: Untouchable", "263": "India, Part Three: No Dancing, No Singing", "264": "India, Part Four: Kali Yuga: The Night of the Demon", "265": "No Future, Part One: Return of the Evil Ones", "266": "No Future, Part Two: Where There Is Discord", "267": "Sectioned, Part One: The Catatonic Ward", "268": "Sectioned, Part Two: Apotemnophelia", "269": "Sectioned, Part Three: The Kiss", "270": "Sectioned, Part Four: Psychotic Love", "271": "Bloody Carnations, Part One: Oh Lucky Man", "272": "Bloody Carnations, Part Two: Life on Venus and Mars", "273": "Bloody Carnations, Part Three: Squaring the Circle", "274": "Bloody Carnations, Part Four: The Cold Heart", "275": "Bloody Carnations, Part Five: Confetti and Brimstone", "276": "High-Frequency Man", "277": "Phantom Pains, Part One: John Thumb", "278": "Phantom Pains, Part Two: Lady Lazarus", "279": "Phantom Pains, Part Three: Dead Man's Thumb", "280": "Phantom Pains, Part Four: Gemma's Story", "281": "Phantom Pains, Part Five: Choke", "282": "Inside", "283": "The Devil's Trench Coat, Part One: The Stench That Lingers", "284": "The Devil's Trench Coat, Part Two: Sick Horror", "285": "The Devil's Trench Coat, Part Three: The Burning Man", "286": "The Devil's Trench Coat, Part Four: Let's All Go To Hell", "287": "Another Season in Hell, Part One: The Devil's Wager", "288": "Another Season in Hell, Part Two: The Lower Depths", "289": "Another Season in Hell, Part Three: The Unquiet Grave", "290": "Another Season in Hell, Part Four: Back to Earth", "291": "Another Season in Hell, Epilogue: Dark Magic", "292": "The House of Wolves", "293": "The Curse of the Constantines, Part One: The Stolen Child", "294": "The Curse of the Constantines, Part Two: The Writing on the Wall", "295": "The Curse of the Constantines, Part Three: The Hungry Grass", "296": "The Curse of the Constantines, Part Four: A Good Man", "297": "The Curse of the Constantines, Part Five: The Two Deaths of Eva Brady", "298": "Death and Cigarettes, Part One: The Fates", "299": "Death and Cigarettes, Part Two: Post Mortem", "300": "Death and Cigarettes, Finale: Ash"};
+const R=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const DATA=[
+ {era:"Começo",desc:"Constantine ganha série própria depois de Swamp Thing",f:"delano"},
+ {t:"Estreia na DC",s:"Hellblazer #1, janeiro de 1988",r:"1988",type:"milestone",f:"delano",
+  meta:{"Roteiro":"Jamie Delano","Arte":"John Ridgway","Capas":"Dave McKean","Editora":"Karen Berger"},
+  iss:[1],note:"A primeira história, Hunger, reapresenta Constantine e Emma e estreia Papa Midnite."},
+
+ {era:"Fase Jamie Delano",desc:"Horror político na Inglaterra dos anos 80",f:"delano"},
+ {t:"Original Sins",s:"Volume 1",r:"#1–9",f:"delano",meta:{"Roteiro":"Jamie Delano"},iss:R(1,9)},
+ {t:"The Devil You Know",s:"Volume 2",r:"#10–13",f:"delano",meta:{"Roteiro":"Jamie Delano"},iss:R(10,13)},
+ {t:"The Fear Machine",s:"Volume 3",r:"#14–22",f:"delano",meta:{"Roteiro":"Jamie Delano"},iss:R(14,22)},
+ {t:"The Family Man",s:"Volume 4",r:"#23–33",f:"delano",
+  meta:{"Roteiro":"Jamie Delano, com Grant Morrison (#25–26) e Neil Gaiman (#27)"},iss:R(23,33)},
+ {t:"Dangerous Habits",s:"Volume 5 · a passagem de Delano para Ennis",r:"#34–46",f:"ennis",
+  meta:{"Roteiro":"Delano (#34–40), Garth Ennis (#41–46)"},iss:R(34,46),
+  note:"O arco que dá título ao volume é o diagnóstico de câncer de pulmão de Constantine."},
+
+ {era:"Fase Garth Ennis",desc:"Londres, pubs, amizades e o Primeiro dos Caídos",f:"ennis"},
+ {t:"Bloodlines",s:"Volume 6",r:"#47–61",f:"ennis",meta:{"Roteiro":"Garth Ennis"},iss:R(47,61)},
+ {t:"Fear and Loathing",s:"Dentro do volume 7",r:"#62–67",f:"ennis",meta:{"Roteiro":"Garth Ennis"},iss:R(62,67)},
+ {t:"Tainted Love",s:"Volume 7",r:"#68–71",f:"ennis",meta:{"Roteiro":"Garth Ennis","Extras":"Hellblazer Special e história de Vertigo Jam"},iss:R(68,71)},
+ {t:"Damnation's Flame",s:"Arco",r:"#72–77",f:"ennis",meta:{"Roteiro":"Garth Ennis"},iss:R(72,77)},
+ {t:"Rake at the Gates of Hell",s:"Volume 8 · encerra a fase Ennis",r:"#78–83",f:"ennis",meta:{"Roteiro":"Garth Ennis"},iss:R(78,83)},
+
+ {era:"Fase do meio",desc:"Vários roteiristas se revezam na série",f:"meio"},
+ {t:"In Another Part of Hell",s:"História avulsa · Delano volta para uma edição",r:"#84",f:"meio",meta:{"Roteiro":"Jamie Delano"},iss:[84]},
+ {t:"Warped Notions",s:"Arco",r:"#85–88",f:"meio",meta:{"Roteiro":"Eddie Campbell"},iss:R(85,88)},
+ {t:"Histórias avulsas",s:"Começo da fase Paul Jenkins",r:"#89–91",f:"meio",meta:{"Roteiro":"Paul Jenkins"},iss:R(89,91)},
+ {t:"Critical Mass",s:"Arco",r:"#92–96",f:"meio",meta:{"Roteiro":"Paul Jenkins"},iss:R(92,96)},
+ {t:"Histórias avulsas",s:"Inclui a edição #100",r:"#97–101",f:"meio",meta:{"Roteiro":"Paul Jenkins"},iss:R(97,101)},
+ {t:"Difficult Beginnings",s:"Arco",r:"#102–104",f:"meio",meta:{"Roteiro":"Paul Jenkins"},iss:R(102,104)},
+ {t:"A Taste of Heaven",s:"História avulsa",r:"#105",f:"meio",meta:{"Roteiro":"Paul Jenkins"},iss:[105]},
+ {t:"In the Line of Fire",s:"Arco",r:"#106–107",f:"meio",meta:{"Roteiro":"Paul Jenkins"},iss:R(106,107)},
+ {t:"Histórias avulsas",s:"Days of Wine and Roses · The Wild Hunt",r:"#108–109",f:"meio",meta:{"Roteiro":"Paul Jenkins"},iss:R(108,109)},
+ {t:"Last Man Standing",s:"Arco",r:"#110–114",f:"meio",meta:{"Roteiro":"Paul Jenkins"},iss:R(110,114)},
+ {t:"In the Red Corner",s:"História avulsa",r:"#115",f:"meio",meta:{"Roteiro":"Paul Jenkins"},iss:[115]},
+ {t:"Widdershins",s:"Arco",r:"#116–117",f:"meio",meta:{"Roteiro":"Paul Jenkins"},iss:R(116,117)},
+ {t:"Histórias avulsas",s:"Life and Death and Taxis · Undertow · Desperately Seeking Something",r:"#118–120",f:"meio",meta:{"Roteiro":"Paul Jenkins"},iss:R(118,120)},
+ {t:"How to Play with Fire",s:"Volume 12",r:"#121–133",f:"meio",iss:R(121,133),
+  note:"Reúne Up the Down Staircase (#121–124), How to Play with Fire (#125–128) e Son of Man (#129–133)."},
+ {t:"Haunted",s:"Volume 13",r:"#134–145",f:"meio",meta:{"Roteiro":"Warren Ellis"},iss:R(134,145),
+  note:"Inclui a história Shoot, publicada depois em Vertigo Resurrected."},
+ {t:"Good Intentions",s:"Volume 14",r:"#146–161",f:"meio",meta:{"Roteiro":"Brian Azzarello"},iss:R(146,161)},
+ {t:"Highwater",s:"Volume 15",r:"#162–174",f:"meio",meta:{"Roteiro":"Brian Azzarello"},iss:R(162,174)},
+ {t:"High on Life",s:"Arco · começo da fase Mike Carey",r:"#175–176",f:"meio",meta:{"Roteiro":"Mike Carey"},iss:R(175,176)},
+ {t:"Red Sepulchre",s:"Arco",r:"#177–180",f:"meio",meta:{"Roteiro":"Mike Carey"},iss:R(177,180)},
+ {t:"The Game of Cat and Mouse",s:"História avulsa",r:"#181",f:"meio",meta:{"Roteiro":"Mike Carey"},iss:[181]},
+ {t:"Black Flowers",s:"Arco",r:"#182–183",f:"meio",meta:{"Roteiro":"Mike Carey"},iss:R(182,183)},
+ {t:"Third Worlds",s:"Arco",r:"#184–186",f:"meio",meta:{"Roteiro":"Mike Carey"},iss:R(184,186)},
+ {t:"Bred in the Bone",s:"Arco",r:"#187–188",f:"meio",meta:{"Roteiro":"Mike Carey"},iss:R(187,188)},
+ {t:"Staring at the Wall",s:"Arco",r:"#189–193",f:"meio",meta:{"Roteiro":"Mike Carey"},iss:R(189,193)},
+ {t:"Ward 24",s:"História avulsa",r:"#194",f:"meio",meta:{"Roteiro":"Mike Carey"},iss:[194]},
+ {t:"Out of Season",s:"Arco",r:"#195–196",f:"meio",meta:{"Roteiro":"Mike Carey"},iss:R(195,196)},
+ {t:"Stations of the Cross",s:"Arco",r:"#197–199",f:"meio",meta:{"Roteiro":"Mike Carey"},iss:R(197,199)},
+ {t:"Happy Families · Event Horizon",s:"Histórias avulsas · inclui a edição #200",r:"#200–201",f:"meio",meta:{"Roteiro":"Mike Carey"},iss:R(200,201)},
+ {t:"Reasons to Be Cheerful",s:"Arco",r:"#202–205",f:"meio",meta:{"Roteiro":"Mike Carey"},iss:R(202,205)},
+ {t:"Cross Purpose",s:"História avulsa",r:"#206",f:"meio",meta:{"Roteiro":"Mike Carey"},iss:[206]},
+ {t:"Down in the Ground Where the Dead Men Go",s:"Arco",r:"#207–212",f:"meio",meta:{"Roteiro":"Mike Carey"},iss:R(207,212)},
+ {t:"The Gift",s:"História avulsa",r:"#213",f:"meio",meta:{"Roteiro":"Mike Carey"},iss:[213]},
+ {t:"R.S.V.P.",s:"Arco · encerra a fase Carey",r:"#214–215",f:"meio",meta:{"Roteiro":"Mike Carey"},iss:R(214,215)},
+ {t:"Empathy is the Enemy",s:"Arco",r:"#216–222",f:"meio",meta:{"Roteiro":"Denise Mina"},iss:R(216,222)},
+ {t:"The Season of the Zealot",s:"História avulsa",r:"#223",f:"meio",iss:[223]},
+ {t:"The Red Right Hand",s:"Arco",r:"#224–228",f:"meio",meta:{"Roteiro":"Denise Mina"},iss:R(224,228)},
+ {t:"With a Little Help for my Friend",s:"História avulsa",r:"#229",f:"meio",iss:[229]},
+
+ {era:"Fase final",desc:"Os últimos anos sob o selo Vertigo",f:"final"},
+ {t:"In at the Deep End",s:"Arco · começo da fase Andy Diggle",r:"#230–231",f:"final",meta:{"Roteiro":"Andy Diggle"},iss:R(230,231)},
+ {t:"Wheels of Chance, Systems of Control",s:"Arco",r:"#232–233",f:"final",meta:{"Roteiro":"Andy Diggle"},iss:R(232,233)},
+ {t:"Joyride",s:"Arco",r:"#234–237",f:"final",meta:{"Roteiro":"Andy Diggle"},iss:R(234,237)},
+ {t:"The Smoke · The Passage",s:"Histórias avulsas",r:"#238–239",f:"final",meta:{"Roteiro":"Andy Diggle"},iss:R(238,239)},
+ {t:"The Laughing Magician",s:"Arco",r:"#240–242",f:"final",meta:{"Roteiro":"Andy Diggle"},iss:R(240,242)},
+ {t:"The Mortification of the Flesh",s:"Arco",r:"#243–244",f:"final",meta:{"Roteiro":"Andy Diggle"},iss:R(243,244)},
+ {t:"Newcastle Calling",s:"Arco",r:"#245–246",f:"final",meta:{"Roteiro":"Andy Diggle"},iss:R(245,246),
+  note:"Ficou de fora da coletânea Roots of Coincidence e saiu depois em Vertigo Resurrected."},
+ {t:"The Roots of Coincidence",s:"Arco · encerra a fase Diggle",r:"#247–249",f:"final",meta:{"Roteiro":"Andy Diggle"},iss:R(247,249)},
+ {t:"Happy New Fucking Year",s:"Edição comemorativa #250, com várias histórias curtas",r:"#250",f:"final",iss:[250]},
+ {t:"Scab",s:"Arco · começo da fase Peter Milligan",r:"#251–253",f:"final",meta:{"Roteiro":"Peter Milligan"},iss:R(251,253)},
+ {t:"Regeneration",s:"Arco",r:"#254–255",f:"final",meta:{"Roteiro":"Peter Milligan"},iss:R(254,255)},
+ {t:"Hooked",s:"Arco",r:"#256–258",f:"final",meta:{"Roteiro":"Peter Milligan"},iss:R(256,258)},
+ {t:"The Cottage · The Long Crap Friday",s:"Histórias avulsas",r:"#259–260",f:"final",meta:{"Roteiro":"Peter Milligan"},iss:R(259,260)},
+ {t:"India",s:"Arco",r:"#261–264",f:"final",meta:{"Roteiro":"Peter Milligan"},iss:R(261,264)},
+ {t:"No Future",s:"Arco",r:"#265–266",f:"final",meta:{"Roteiro":"Peter Milligan"},iss:R(265,266)},
+ {t:"Sectioned",s:"Arco",r:"#267–270",f:"final",meta:{"Roteiro":"Peter Milligan"},iss:R(267,270)},
+ {t:"Bloody Carnations",s:"Arco",r:"#271–275",f:"final",meta:{"Roteiro":"Peter Milligan"},iss:R(271,275)},
+ {t:"High-Frequency Man",s:"História avulsa",r:"#276",f:"final",meta:{"Roteiro":"Peter Milligan"},iss:[276]},
+ {t:"Phantom Pains",s:"Arco",r:"#277–281",f:"final",meta:{"Roteiro":"Peter Milligan"},iss:R(277,281)},
+ {t:"Inside",s:"História avulsa",r:"#282",f:"final",meta:{"Roteiro":"Peter Milligan"},iss:[282]},
+ {t:"The Devil's Trench Coat",s:"Arco",r:"#283–286",f:"final",meta:{"Roteiro":"Peter Milligan"},iss:R(283,286)},
+ {t:"Another Season in Hell",s:"Arco",r:"#287–291",f:"final",meta:{"Roteiro":"Peter Milligan"},iss:R(287,291)},
+ {t:"The House of Wolves",s:"História avulsa",r:"#292",f:"final",meta:{"Roteiro":"Peter Milligan"},iss:[292]},
+ {t:"The Curse of the Constantines",s:"Arco",r:"#293–297",f:"final",meta:{"Roteiro":"Peter Milligan"},iss:R(293,297)},
+ {t:"Death and Cigarettes",s:"Arco final",r:"#298–300",f:"final",meta:{"Roteiro":"Peter Milligan"},iss:R(298,300)},
+ {t:"Fim da série",s:"Edição #300, 2013",r:"#300",type:"milestone",f:"final",iss:[300],
+  note:"Hellblazer termina na edição 300 e dá lugar à série Constantine."}
+];
+
+const chev='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>';
+const tl=document.getElementById('tl');
+tl.innerHTML=DATA.map((d,i)=>{
+  if(d.era) return `<section class="era" data-f="${d.f}"><h2>${d.era}</h2><p>${d.desc}</p></section>`;
+  const meta=d.meta?`<div class="meta">${Object.entries(d.meta).map(([k,v])=>`<span>${k}: <em>${v}</em></span>`).join('')}</div>`:'';
+  const all=[...(d.iss||[]),...(d.skip||[])].sort((a,b)=>a-b);
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const chips=all.map((n,j)=>`<li><label class="iss${(d.skip||[]).includes(n)?' x':''}" data-n="${n}" style="transition-delay:${Math.min(j*12,400)}ms"><input type="checkbox" data-n="${n}" aria-label="#${n} ${esc(TITLES[n]||'')}"><span class="n">#${n}</span><span class="nm">${esc(TITLES[n]||'')}</span></label></li>`).join('');
+  const count=(d.iss||[]).length;
+  return `<article class="arc ${d.type||''}" data-f="${d.f}">
+    <button class="head" aria-expanded="false" aria-controls="b${i}">
+      <div class="t"><b>${d.t}</b><small>${d.s}${count>1?` · ${count} edições`:''} · <span class="prog">0/${all.length}</span></small></div>
+      <span class="range">${d.r}</span>${chev}
+    </button>
+    <div class="body" id="b${i}"><div><div class="inner">${meta}<div class="arcbar"><div class="mini"><i></i></div><button type="button" class="markall">Marcar todas</button></div><ul class="issues">${chips}</ul>${d.note?`<p class="note">${d.note}</p>`:''}</div></div></div>
+  </article>`;
+}).join('');
+
+const arcs=[...document.querySelectorAll('.arc')];
+const setOpen=(a,on)=>{a.classList.toggle('open',on);a.querySelector('.head').setAttribute('aria-expanded',on)};
+arcs.forEach(a=>a.querySelector('.head').addEventListener('click',()=>setOpen(a,!a.classList.contains('open'))));
+
+// ---- Controle de leitura (salvo no navegador) ----
+const KEY='hellblazer-lidos-v1';
+let read=new Set();
+try{read=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...read]))}catch(e){}};
+let hideRead=false;
+function refresh(){
+  document.querySelectorAll('.iss').forEach(l=>{
+    const n=+l.dataset.n,on=read.has(n);
+    l.classList.toggle('read',on);l.querySelector('input').checked=on;
+    l.parentElement.style.display=(hideRead&&on)?'none':'';
+  });
+  arcs.forEach(a=>{
+    const ns=[...a.querySelectorAll('.iss')].map(l=>+l.dataset.n);
+    const k=ns.filter(n=>read.has(n)).length;
+    a.querySelector('.prog').textContent=`${k}/${ns.length} lidas`;
+    a.querySelector('.mini i').style.width=(ns.length?k/ns.length*100:0)+'%';
+    const done=ns.length>0&&k===ns.length;
+    a.classList.toggle('done',done);
+    a.querySelector('.markall').textContent=done?'Desmarcar todas':'Marcar todas';
+  });
+  const tot=[...read].filter(n=>n>=1&&n<=300).length;
+  document.getElementById('totN').textContent=tot;
+  document.getElementById('totP').textContent=Math.round(tot/3)+'%';
+  document.getElementById('totBar').style.width=(tot/3)+'%';
+}
+document.addEventListener('change',e=>{
+  if(!e.target.matches('.iss input'))return;
+  const n=+e.target.dataset.n;
+  e.target.checked?read.add(n):read.delete(n);
+  save();refresh();
+});
+arcs.forEach(a=>a.querySelector('.markall').addEventListener('click',()=>{
+  const ns=[...a.querySelectorAll('.iss')].map(l=>+l.dataset.n);
+  const all=ns.every(n=>read.has(n));
+  ns.forEach(n=>all?read.delete(n):read.add(n));
+  save();refresh();
+}));
+const hBtn=document.getElementById('hideRead');
+hBtn.addEventListener('click',()=>{hideRead=!hideRead;hBtn.classList.toggle('on',hideRead);hBtn.textContent=hideRead?'Mostrar lidos':'Ocultar lidos';refresh()});
+refresh();
+
+const tAll=document.getElementById('toggleAll');
+tAll.addEventListener('click',()=>{
+  const vis=arcs.filter(a=>a.style.display!=='none');
+  const openAll=!vis.every(a=>a.classList.contains('open'));
+  vis.forEach(a=>setOpen(a,openAll));
+  tAll.textContent=openAll?'Fechar todos':'Abrir todos';
+});
+document.querySelectorAll('.btn[data-f]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.btn[data-f]').forEach(x=>x.classList.toggle('on',x===b));
+  const f=b.dataset.f;
+  document.querySelectorAll('#tl [data-f]').forEach(el=>el.style.display=(f==='all'||el.dataset.f===f)?'':'none');
+  tAll.textContent='Abrir todos';
+}));
+</script>
+</body>
+</html>

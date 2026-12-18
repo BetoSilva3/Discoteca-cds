@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hellblazer: linha do tempo dos arcos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0a09; --bg2:#15110e; --card:#1b1612; --card2:#231c16;
+  --ink:#efe6d8; --dim:#a8998a; --mute:#6f6357;
+  --ember:#ff7a2f; --ember2:#ffb15c; --blood:#b3261e; --smoke:#3a312a;
+  --gap:#5b524a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{
+  font-family:"Crimson Pro",Georgia,serif;font-size:18px;line-height:1.55;
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgba(255,122,47,.10), transparent 60%),
+    radial-gradient(700px 600px at -10% 30%, rgba(179,38,30,.10), transparent 60%),
+    var(--bg);
+  min-height:100vh;
+}
+.wrap{max-width:880px;margin:0 auto;padding:56px 22px 80px}
+header{text-align:center;margin-bottom:36px}
+.sigil{width:64px;height:64px;margin:0 auto 14px;display:block}
+h1{font-family:Cinzel,serif;font-weight:700;letter-spacing:.14em;font-size:clamp(30px,6vw,52px);margin:0;
+  color:var(--ink);text-shadow:0 0 24px rgba(255,122,47,.35)}
+h1 span{color:var(--ember)}
+.sub{color:var(--dim);font-style:italic;margin:8px 0 0}
+.controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:28px 0 8px}
+.btn{font-family:Cinzel,serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase;
+  background:transparent;color:var(--dim);border:1px solid var(--smoke);border-radius:999px;
+  padding:8px 14px;cursor:pointer;transition:.2s}
+.btn:hover{color:var(--ink);border-color:var(--ember)}
+.btn.on{background:var(--ember);color:#1a0d05;border-color:var(--ember)}
+.legend{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;color:var(--mute);font-size:14px;margin-bottom:30px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+
+.timeline{position:relative;padding-left:44px}
+.timeline:before{content:"";position:absolute;left:15px;top:6px;bottom:6px;width:2px;
+  background:linear-gradient(var(--ember),var(--blood) 55%,var(--smoke))}
+.era{position:relative;margin:34px 0 14px}
+.era h2{font-family:Cinzel,serif;font-size:15px;letter-spacing:.2em;text-transform:uppercase;color:var(--ember2);margin:0}
+.era p{margin:2px 0 0;color:var(--mute);font-size:15px}
+.era:before{content:"";position:absolute;left:-36px;top:3px;width:16px;height:16px;transform:rotate(45deg);
+  background:var(--bg);border:2px solid var(--ember2)}
+
+.arc{position:relative;margin:10px 0}
+.arc:before{content:"";position:absolute;left:-34px;top:22px;width:12px;height:12px;border-radius:50%;
+  background:var(--ember);box-shadow:0 0 0 4px var(--bg),0 0 14px rgba(255,122,47,.7);transition:.25s}
+.arc.gap:before{background:var(--bg);border:2px dashed var(--gap);box-shadow:0 0 0 4px var(--bg)}
+.arc.milestone:before{background:var(--ink);box-shadow:0 0 0 4px var(--bg)}
+.arc.open:before{transform:scale(1.35)}
+
+.head{width:100%;display:flex;align-items:center;gap:14px;text-align:left;cursor:pointer;
+  background:linear-gradient(180deg,var(--card2),var(--card));color:inherit;font:inherit;
+  border:1px solid var(--smoke);border-radius:12px;padding:14px 18px;transition:.2s}
+.head:hover{border-color:rgba(255,122,47,.6)}
+.arc.open .head{border-color:var(--ember);border-bottom-left-radius:0;border-bottom-right-radius:0;
+  box-shadow:0 0 22px rgba(255,122,47,.12)}
+.arc.gap .head{background:transparent;border-style:dashed;border-color:var(--gap)}
+.t{flex:1;min-width:0}
+.t b{display:block;font-family:Cinzel,serif;font-weight:500;font-size:19px;letter-spacing:.03em}
+.t small{color:var(--dim);font-size:15px}
+.arc.gap .t b{color:var(--dim)}
+.range{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--ember2);
+  border:1px solid rgba(255,177,92,.35);border-radius:6px;padding:3px 8px;white-space:nowrap}
+.arc.gap .range{color:var(--gap);border-color:var(--gap)}
+.chev{width:18px;height:18px;flex:none;color:var(--dim);transition:transform .25s}
+.arc.open .chev{transform:rotate(180deg);color:var(--ember)}
+
+.body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
+.arc.open .body{grid-template-rows:1fr}
+.body>div{overflow:hidden}
+.inner{border:1px solid var(--ember);border-top:none;border-radius:0 0 12px 12px;
+  background:var(--bg2);padding:16px 18px 18px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--dim);margin-bottom:12px}
+.meta em{color:var(--ink);font-style:normal}
+.issues{display:flex;flex-wrap:wrap;gap:8px}
+.iss{font-family:"JetBrains Mono",monospace;font-size:13px;min-width:52px;text-align:center;
+  padding:7px 8px;border-radius:7px;background:var(--card2);border:1px solid var(--smoke);color:var(--ink);
+  opacity:0;transform:translateY(4px);transition:opacity .25s, transform .25s, border-color .2s}
+.arc.open .iss{opacity:1;transform:none}
+.iss:hover{border-color:var(--ember);color:var(--ember2)}
+.iss.x{color:var(--mute);border-style:dashed}
+.note{margin:12px 0 0;font-size:15px;color:var(--mute);font-style:italic}
+footer{margin-top:48px;text-align:center;color:var(--mute);font-size:14px}
+footer a{color:var(--ember2)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <svg class="sigil" viewBox="0 0 64 64" aria-hidden="true">
+    <circle cx="32" cy="32" r="29" fill="none" stroke="#ff7a2f" stroke-width="1.5"/>
+    <circle cx="32" cy="32" r="22" fill="none" stroke="#b3261e" stroke-width="1"/>
+    <path d="M32 6 L47 52 L8 23 L56 23 L17 52 Z" fill="none" stroke="#ffb15c" stroke-width="1.2"/>
+  </svg>
+  <h1>HELL<span>BLAZER</span></h1>
+  <p class="sub">Linha do tempo dos arcos · DC Comics, 1988 · Vertigo, 1993 – 2013</p>
+  <div class="controls" id="filters">
+    <button class="btn on" data-f="all">Tudo</button>
+    <button class="btn" data-f="delano">Delano</button>
+    <button class="btn" data-f="ennis">Ennis</button>
+    <button class="btn" data-f="meio">Fase do meio</button>
+    <button class="btn" data-f="final">Fase final</button>
+    <button class="btn" id="toggleAll">Abrir todos</button>
+  </div>
+  <div class="legend">
+    <span><i style="background:#ff7a2f"></i>Arco confirmado</span>
+    <span><i style="border:2px dashed #5b524a"></i>Lacuna, não confirmada</span>
+    <span><i style="background:#efe6d8"></i>Marco da série</span>
+  </div>
+</header>
+<main class="timeline" id="tl"></main>
+<footer>
+  Clique num arco para ver as edições. Os trechos tracejados ainda não foram confirmados nas fontes consultadas.<br>
+  Fontes: <a href="https://www.wikipedia.org/wiki/Hellblazer">Wikipedia</a> ·
+  <a href="https://comicvine.gamespot.com/hellblazer/4050-4008/">Comic Vine</a> ·
+  <a href="https://www.hoopladigital.com/series/hellblazer/1366910418">Hoopla</a><br>
+  Mapa paralelo: <a href="https://claude.ai/artifact/9Q5EsPAve8JLi7Ew9ewynQ">Hellblazer no Brasil: mapa de publicação</a>
+</footer>
+</div>
+
+<script>
+const R=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const DATA=[
+ {era:"Começo",desc:"Constantine ganha série própria depois de Swamp Thing",f:"delano"},
+ {t:"Estreia na DC",s:"Hellblazer #1, janeiro de 1988",r:"1988",type:"milestone",f:"delano",
+  meta:{"Roteiro":"Jamie Delano","Arte":"John Ridgway","Capas":"Dave McKean","Editora":"Karen Berger"},
+  iss:[1],note:"A primeira história, Hunger, reapresenta Constantine e Emma e estreia Papa Midnite."},
+
+ {era:"Fase Jamie Delano",desc:"Horror político na Inglaterra dos anos 80",f:"delano"},
+ {t:"Original Sins",s:"Volume 1",r:"#1–9",f:"delano",meta:{"Roteiro":"Jamie Delano"},iss:R(1,9)},
+ {t:"The Devil You Know",s:"Volume 2",r:"#10–13",f:"delano",meta:{"Roteiro":"Jamie Delano"},iss:R(10,13)},
+ {t:"The Fear Machine",s:"Volume 3",r:"#14–22",f:"delano",meta:{"Roteiro":"Jamie Delano"},iss:R(14,22)},
+ {t:"The Family Man",s:"Volume 4",r:"#23–33",f:"delano",
+  meta:{"Roteiro":"Jamie Delano, com Grant Morrison (#25–26) e Neil Gaiman (#27)"},iss:R(23,33)},
+ {t:"Dangerous Habits",s:"Volume 5 · a passagem de Delano para Ennis",r:"#34–46",f:"ennis",
+  meta:{"Roteiro":"Delano (#34–40), Garth Ennis (#41–46)"},iss:R(34,46),
+  note:"O arco que dá título ao volume é o diagnóstico de câncer de pulmão de Constantine."},
+
+ {era:"Fase Garth Ennis",desc:"Londres, pubs, amizades e o Primeiro dos Caídos",f:"ennis"},
+ {t:"Bloodlines",s:"Volume 6",r:"#47–61",f:"ennis",meta:{"Roteiro":"Garth Ennis"},iss:R(47,61)},
+ {t:"Fear and Loathing",s:"Dentro do volume 7",r:"#62–67",f:"ennis",meta:{"Roteiro":"Garth Ennis"},iss:R(62,67)},
+ {t:"Tainted Love",s:"Volume 7",r:"#68–71",f:"ennis",meta:{"Roteiro":"Garth Ennis","Extras":"Hellblazer Special e história de Vertigo Jam"},iss:R(68,71)},
+ {t:"Damnation's Flame",s:"Arco avulso",r:"#72–77",f:"ennis",meta:{"Roteiro":"Garth Ennis"},iss:R(72,77)},
+ {t:"Rake at the Gates of Hell",s:"Volume 8 · encerra a fase Ennis",r:"#78–83",f:"ennis",meta:{"Roteiro":"Garth Ennis"},iss:R(78,83)},
+ {t:"Volumes 9 a 11",s:"Não confirmados nas fontes",r:"#84–120",type:"gap",f:"meio",iss:R(84,120),
+  note:"Os números existem, mas a divisão em arcos ainda não foi verificada."},
+
+ {era:"Fase do meio",desc:"Vários roteiristas se revezam na série",f:"meio"},
+ {t:"How to Play with Fire",s:"Volume 12",r:"#121–133",f:"meio",iss:R(121,133)},
+ {t:"Haunted",s:"Volume 13",r:"#134–145",f:"meio",meta:{"Roteiro":"Warren Ellis"},iss:R(134,145),
+  note:"Inclui a história Shoot, publicada depois em Vertigo Resurrected."},
+ {t:"Good Intentions",s:"Volume 14",r:"#146–161",f:"meio",meta:{"Roteiro":"Brian Azzarello"},iss:R(146,161)},
+ {t:"Highwater",s:"Volume 15",r:"#162–174",f:"meio",meta:{"Roteiro":"Brian Azzarello"},iss:R(162,174)},
+ {t:"Edições #175 a 229",s:"Não confirmadas nas fontes",r:"#175–229",type:"gap",f:"meio",iss:R(175,229)},
+
+ {era:"Fase final",desc:"Os últimos anos sob o selo Vertigo",f:"final"},
+ {t:"Joyride",s:"Arco avulso",r:"#230–237",f:"final",meta:{"Roteiro":"Andy Diggle"},iss:R(230,237)},
+ {t:"The Laughing Magician",s:"Arco avulso",r:"#238–242",f:"final",meta:{"Roteiro":"Andy Diggle"},iss:R(238,242)},
+ {t:"Roots of Coincidence",s:"Arco avulso",r:"#243–249",f:"final",meta:{"Roteiro":"Andy Diggle"},
+  iss:[243,244,247,248,249],skip:[245,246],note:"As edições #245 e #246 ficaram de fora da coletânea."},
+ {t:"Scab",s:"Arco avulso",r:"#251–255",f:"final",meta:{"Roteiro":"Peter Milligan"},iss:R(251,255),
+  note:"A coletânea também inclui uma história curta da edição #250."},
+ {t:"Hooked",s:"Arco avulso",r:"#256–260",f:"final",meta:{"Roteiro":"Peter Milligan"},iss:R(256,260)},
+ {t:"Edições #261 a 300",s:"Não confirmadas nas fontes",r:"#261–300",type:"gap",f:"final",iss:R(261,300)},
+ {t:"Fim da série",s:"Edição #300, 2013",r:"#300",type:"milestone",f:"final",iss:[300],
+  note:"Hellblazer termina na edição 300 e dá lugar à série Constantine."}
+];
+
+const chev='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>';
+const tl=document.getElementById('tl');
+tl.innerHTML=DATA.map((d,i)=>{
+  if(d.era) return `<section class="era" data-f="${d.f}"><h2>${d.era}</h2><p>${d.desc}</p></section>`;
+  const meta=d.meta?`<div class="meta">${Object.entries(d.meta).map(([k,v])=>`<span>${k}: <em>${v}</em></span>`).join('')}</div>`:'';
+  const all=[...(d.iss||[]),...(d.skip||[])].sort((a,b)=>a-b);
+  const chips=all.map((n,j)=>`<span class="iss${(d.skip||[]).includes(n)?' x':''}" style="transition-delay:${Math.min(j*18,500)}ms">#${n}</span>`).join('');
+  const count=(d.iss||[]).length;
+  return `<article class="arc ${d.type||''}" data-f="${d.f}">
+    <button class="head" aria-expanded="false" aria-controls="b${i}">
+      <div class="t"><b>${d.t}</b><small>${d.s}${count>1?` · ${count} edições`:''}</small></div>
+      <span class="range">${d.r}</span>${chev}
+    </button>
+    <div class="body" id="b${i}"><div><div class="inner">${meta}<div class="issues">${chips}</div>${d.note?`<p class="note">${d.note}</p>`:''}</div></div></div>
+  </article>`;
+}).join('');
+
+const arcs=[...document.querySelectorAll('.arc')];
+const setOpen=(a,on)=>{a.classList.toggle('open',on);a.querySelector('.head').setAttribute('aria-expanded',on)};
+arcs.forEach(a=>a.querySelector('.head').addEventListener('click',()=>setOpen(a,!a.classList.contains('open'))));
+
+const tAll=document.getElementById('toggleAll');
+tAll.addEventListener('click',()=>{
+  const vis=arcs.filter(a=>a.style.display!=='none');
+  const openAll=!vis.every(a=>a.classList.contains('open'));
+  vis.forEach(a=>setOpen(a,openAll));
+  tAll.textContent=openAll?'Fechar todos':'Abrir todos';
+});
+document.querySelectorAll('[data-f].btn').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('[data-f].btn').forEach(x=>x.classList.toggle('on',x===b));
+  const f=b.dataset.f;
+  document.querySelectorAll('#tl [data-f]').forEach(el=>el.style.display=(f==='all'||el.dataset.f===f)?'':'none');
+  tAll.textContent='Abrir todos';
+}));
+</script>
+</body>
+</html>

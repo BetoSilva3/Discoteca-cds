@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hellblazer no Brasil: mapa de publicação</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0a09; --bg2:#15110e; --card:#1b1612; --card2:#231c16;
+  --ink:#efe6d8; --dim:#a8998a; --mute:#6f6357;
+  --ember:#ff7a2f; --ember2:#ffb15c; --blood:#b3261e; --smoke:#3a312a;
+  --gap:#5b524a; --ok:#e9c46a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{
+  font-family:"Crimson Pro",Georgia,serif;font-size:18px;line-height:1.55;
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgba(255,122,47,.10), transparent 60%),
+    radial-gradient(700px 600px at -10% 30%, rgba(179,38,30,.10), transparent 60%),
+    var(--bg);
+  min-height:100vh;
+}
+.wrap{max-width:880px;margin:0 auto;padding:56px 22px 120px}
+header{text-align:center;margin-bottom:30px}
+.sigil{width:64px;height:64px;margin:0 auto 14px;display:block}
+h1{font-family:Cinzel,serif;font-weight:700;letter-spacing:.14em;font-size:clamp(28px,6vw,50px);margin:0;
+  text-shadow:0 0 24px rgba(255,122,47,.35)}
+h1 span{color:var(--ember)}
+.sub{color:var(--dim);font-style:italic;margin:8px 0 0}
+.controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:24px 0 8px}
+.btn{font-family:Cinzel,serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase;
+  background:transparent;color:var(--dim);border:1px solid var(--smoke);border-radius:999px;
+  padding:8px 14px;cursor:pointer;transition:.2s}
+.btn:hover{color:var(--ink);border-color:var(--ember)}
+.btn.on{background:var(--ember);color:#1a0d05;border-color:var(--ember)}
+.legend{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;color:var(--mute);font-size:14px;margin:14px 0 6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+
+/* visão macro */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 6px}
+.stat{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--smoke);border-radius:12px;padding:10px 12px;text-align:center}
+.stat b{display:block;font-family:"JetBrains Mono",monospace;font-size:22px;color:var(--ember2)}
+.stat small{color:var(--dim);font-size:14px}
+.bigbar{height:10px;border-radius:99px;background:var(--smoke);overflow:hidden;display:flex;margin:12px 0 4px}
+.bigbar span{height:100%}
+.pub{background:linear-gradient(90deg,var(--ember),var(--ember2))}
+.ined{background:repeating-linear-gradient(45deg,#3a312a 0 4px,#2a231e 4px 8px)}
+.readline{font-size:14px;color:var(--dim);text-align:center;margin-top:8px}
+.rbar{height:6px;border-radius:99px;background:var(--smoke);overflow:hidden;margin:6px auto 0;max-width:340px}
+.rbar span{display:block;height:100%;background:var(--ok);transition:width .3s}
+
+.timeline{position:relative;padding-left:44px;margin-top:20px}
+.timeline:before{content:"";position:absolute;left:15px;top:6px;bottom:6px;width:2px;
+  background:linear-gradient(var(--ember),var(--blood) 55%,var(--smoke))}
+.era{position:relative;margin:34px 0 14px}
+.era h2{font-family:Cinzel,serif;font-size:15px;letter-spacing:.2em;text-transform:uppercase;color:var(--ember2);margin:0}
+.era p{margin:2px 0 0;color:var(--mute);font-size:15px}
+.era:before{content:"";position:absolute;left:-36px;top:3px;width:16px;height:16px;transform:rotate(45deg);
+  background:var(--bg);border:2px solid var(--ember2)}
+
+.arc{position:relative;margin:10px 0}
+.arc:before{content:"";position:absolute;left:-34px;top:22px;width:12px;height:12px;border-radius:50%;
+  background:var(--ember);box-shadow:0 0 0 4px var(--bg),0 0 14px rgba(255,122,47,.7);transition:.25s}
+.arc.gap:before{background:var(--bg);border:2px dashed var(--gap);box-shadow:0 0 0 4px var(--bg)}
+.arc.done:before{background:var(--ok);box-shadow:0 0 0 4px var(--bg),0 0 14px rgba(233,196,106,.6)}
+.arc.open:before{transform:scale(1.35)}
+.head{width:100%;display:flex;align-items:center;gap:14px;text-align:left;cursor:pointer;
+  background:linear-gradient(180deg,var(--card2),var(--card));color:inherit;font:inherit;
+  border:1px solid var(--smoke);border-radius:12px;padding:14px 18px;transition:.2s}
+.head:hover{border-color:rgba(255,122,47,.6)}
+.arc.open .head{border-color:var(--ember);border-bottom-left-radius:0;border-bottom-right-radius:0;box-shadow:0 0 22px rgba(255,122,47,.12)}
+.arc.gap .head{background:transparent;border-style:dashed;border-color:var(--gap)}
+.t{flex:1;min-width:0}
+.t b{display:block;font-family:Cinzel,serif;font-weight:500;font-size:19px;letter-spacing:.03em}
+.t small{color:var(--dim);font-size:15px}
+.minibar{height:5px;border-radius:99px;background:var(--smoke);overflow:hidden;display:flex;margin-top:7px;max-width:260px}
+.minibar span{height:100%}
+.range{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--ember2);
+  border:1px solid rgba(255,177,92,.35);border-radius:6px;padding:3px 8px;white-space:nowrap}
+.arc.gap .range{color:var(--gap);border-color:var(--gap)}
+.chev{width:18px;height:18px;flex:none;color:var(--dim);transition:transform .25s}
+.arc.open .chev{transform:rotate(180deg);color:var(--ember)}
+.body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
+.arc.open .body{grid-template-rows:1fr}
+.body>div{overflow:hidden}
+.inner{border:1px solid var(--ember);border-top:none;border-radius:0 0 12px 12px;background:var(--bg2);padding:14px 16px 16px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--dim);margin-bottom:10px}
+.meta em{color:var(--ink);font-style:normal}
+.note{margin:12px 0 0;font-size:15px;color:var(--mute);font-style:italic}
+
+/* linhas de publicação */
+.rows{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:22px 86px 1fr;gap:10px;padding:8px 0;border-top:1px solid rgba(58,49,42,.6);align-items:baseline}
+.row:first-child{border-top:none}
+.iss{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--ember2)}
+.row .box{margin-top:2px;width:18px;height:18px}
+.row input{position:absolute;opacity:0;pointer-events:none}
+.row input:checked+.box{background:var(--ok);border-color:var(--ok)}
+.row input:checked+.box:after{content:"";width:5px;height:10px;border:solid #1a0d05;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.row.read .br,.row.read .iss{color:var(--mute);text-decoration:line-through;text-decoration-color:rgba(168,153,138,.5)}
+.row.read .br i{color:var(--mute)}
+.hideRead .row.read{display:none}
+.row .nobox{width:18px}
+.row.fill .iss:before{content:"› ";color:var(--mute)}
+.br{font-size:16px}
+.br i{color:var(--ink)}
+.by{display:block;font-size:14px;color:var(--mute)}
+.tag{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.04em;border:1px solid var(--smoke);
+  border-radius:5px;padding:1px 6px;margin-left:6px;color:var(--dim);white-space:nowrap}
+.tag.ined{border-style:dashed;color:var(--mute);background:none;margin-left:0}
+.also{display:block;font-size:14px;color:var(--dim)}
+
+/* ordem de leitura */
+.reads{list-style:none;margin:0;padding:0}
+.rd{display:flex;gap:12px;align-items:flex-start;padding:7px 0;border-top:1px solid rgba(58,49,42,.6)}
+.rd:first-child{border-top:none}
+.rd input{position:absolute;opacity:0;pointer-events:none}
+.box{flex:none;width:20px;height:20px;border-radius:5px;border:1.5px solid var(--gap);margin-top:3px;display:grid;place-items:center;cursor:pointer;transition:.2s}
+.rd input:checked+.box{background:var(--ok);border-color:var(--ok)}
+.rd input:checked+.box:after{content:"";width:6px;height:11px;border:solid #1a0d05;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.rd input:focus-visible+.box{outline:2px solid var(--ember);outline-offset:2px}
+.rd .n{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--mute);width:22px;flex:none;margin-top:4px}
+.rd label{flex:1;cursor:pointer}
+.rd.read label{color:var(--mute);text-decoration:line-through;text-decoration-color:rgba(168,153,138,.5)}
+.hideRead .rd.read{display:none}
+.arcbar{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:14px;color:var(--dim)}
+.arcbar .rbar{flex:1;margin:0}
+.mini{font-family:Cinzel,serif;font-size:11px;letter-spacing:.1em;text-transform:uppercase;background:none;border:1px solid var(--smoke);
+  color:var(--dim);border-radius:99px;padding:5px 10px;cursor:pointer}
+.mini:hover{border-color:var(--ember);color:var(--ink)}
+.t b .ck{color:var(--ok);margin-left:6px}
+
+footer{margin-top:48px;text-align:center;color:var(--mute);font-size:14px}
+footer a{color:var(--ember2)}
+.siglas{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin:10px 0}
+.siglas span b{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--ember2);margin-right:4px}
+
+/* canto: linha do tempo */
+.fab{position:fixed;right:18px;bottom:18px;z-index:30;display:flex;align-items:center;gap:8px;
+  background:linear-gradient(180deg,#2a1a10,#1a110b);color:var(--ink);border:1px solid var(--ember);
+  border-radius:999px;padding:8px 14px 8px 8px;cursor:pointer;box-shadow:0 6px 26px rgba(0,0,0,.6),0 0 18px rgba(255,122,47,.25);font:inherit}
+.fab svg{width:34px;height:34px}
+.fab span{font-family:Cinzel,serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase;line-height:1.2;text-align:left}
+.fab small{display:block;font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ember2);letter-spacing:0}
+.shade{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:.25s;z-index:31}
+.panel{position:fixed;right:18px;bottom:18px;z-index:32;width:min(400px,calc(100vw - 24px));max-height:78vh;display:flex;flex-direction:column;
+  background:var(--bg2);border:1px solid var(--ember);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.7);
+  transform:translateY(20px) scale(.97);opacity:0;pointer-events:none;transition:.25s;transform-origin:bottom right}
+body.tl-open .panel{transform:none;opacity:1;pointer-events:auto}
+body.tl-open .shade{opacity:1;pointer-events:auto}
+body.tl-open .fab{opacity:0;pointer-events:none}
+.ph{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--smoke)}
+.ph h3{flex:1;margin:0;font-family:Cinzel,serif;font-size:15px;letter-spacing:.16em;text-transform:uppercase;color:var(--ember2)}
+.x{background:none;border:1px solid var(--smoke);color:var(--dim);border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:18px}
+.warn{font-size:13px;color:var(--mute);font-style:italic;padding:8px 16px 0}
+.ptools{display:flex;gap:6px;padding:8px 16px}
+.years{overflow:auto;padding:4px 16px 16px;position:relative}
+.yr{position:relative;padding-left:20px;margin:2px 0}
+.yr:before{content:"";position:absolute;left:5px;top:0;bottom:0;width:1px;background:var(--smoke)}
+.yr:after{content:"";position:absolute;left:1px;top:15px;width:9px;height:9px;border-radius:50%;background:var(--ember)}
+.yh{width:100%;display:flex;gap:10px;align-items:baseline;background:none;border:none;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:8px 0}
+.yh b{font-family:"JetBrains Mono",monospace;font-size:14px;color:var(--ember2);flex:none}
+.yh span{flex:1;font-size:16px}
+.yh .chev{width:14px;height:14px}
+.yr.open .yh .chev{transform:rotate(180deg);color:var(--ember)}
+.yb{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s}
+.yr.open .yb{grid-template-rows:1fr}
+.yb>div{overflow:hidden}
+.yb ul{margin:0 0 8px;padding:0 0 0 16px;font-size:15px;color:var(--dim)}
+.yb li{margin:3px 0}
+.pend{font-size:13px;color:var(--mute);font-style:italic;padding:6px 0 0 20px}
+@media (max-width:560px){
+  body{font-size:17px}
+  .wrap{padding:40px 14px 110px}
+  .timeline{padding-left:34px}
+  .timeline:before{left:10px}
+  .era:before{left:-31px}
+  .arc:before{left:-29px}
+  .head{padding:12px 13px;gap:10px}
+  .t b{font-size:17px}
+  .row{grid-template-columns:22px 66px 1fr}
+  .stat b{font-size:19px}
+  .panel{right:8px;left:8px;bottom:8px;width:auto;max-height:82vh}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <svg class="sigil" viewBox="0 0 64 64" aria-hidden="true">
+    <circle cx="32" cy="32" r="29" fill="none" stroke="#ff7a2f" stroke-width="1.5"/>
+    <circle cx="32" cy="32" r="22" fill="none" stroke="#b3261e" stroke-width="1"/>
+    <path d="M32 6 L47 52 L8 23 L56 23 L17 52 Z" fill="none" stroke="#ffb15c" stroke-width="1.2"/>
+  </svg>
+  <h1>HELL<span>BLAZER</span></h1>
+  <p class="sub">Mapa de publicação no Brasil · edições originais × revistas brasileiras · situação em 2011</p>
+
+  <div class="stats" id="stats"></div>
+  <div class="bigbar" id="bigbar"></div>
+  <div class="readline"><span id="issTxt"></span><div class="rbar"><span id="issBar"></span></div></div>
+  <div class="readline"><span id="readTxt"></span><div class="rbar"><span id="readBar"></span></div></div>
+
+  <div class="controls" id="filters">
+    <button class="btn on" data-f="all">Tudo</button>
+    <button class="btn" data-f="delano">Delano</button>
+    <button class="btn" data-f="ennis">Ennis</button>
+    <button class="btn" data-f="meio">Fase do meio</button>
+    <button class="btn" data-f="final">Fase final</button>
+    <button class="btn" data-f="leitura">Ordem de leitura</button>
+  </div>
+  <div class="controls" style="margin-top:0">
+    <button class="btn" id="toggleAll">Abrir todos</button>
+    <button class="btn" id="hideRead" aria-pressed="false">Ocultar lidos</button>
+  </div>
+  <div class="legend">
+    <span><i style="background:#ff7a2f"></i>Saiu no Brasil</span>
+    <span><i style="background:repeating-linear-gradient(45deg,#3a312a 0 3px,#2a231e 3px 6px);border:1px dashed #5b524a"></i>Inédito</span>
+    <span><i style="border:2px dashed #5b524a"></i>Fora do levantamento</span>
+    <span><i style="background:#e9c46a"></i>Fase ou bloco lido por completo</span>
+  </div>
+</header>
+
+<main class="timeline" id="tl"></main>
+
+<footer>
+  <p>Toque numa fase para ver onde cada edição saiu. Edições de outro roteirista no meio de uma fase aparecem com <b style="color:var(--ink)">›</b>.</p>
+  <div class="siglas" id="siglas"></div>
+  <p>Fonte: matéria “Mapa de publicação da série Hellblazer no Brasil” (dados até 2011), com agradecimento ao
+  <a href="http://guiadosquadrinhos.com">Guia dos Quadrinhos</a>. Paralelo ao mapa
+  <a href="https://claude.ai/artifact/Lg7Crk4Thpt4J4pqJxXrPE">Hellblazer: linha do tempo dos arcos</a>.</p>
+</footer>
+</div>
+
+<!-- canto: linha do tempo -->
+<button class="fab" id="fab" aria-controls="panel" aria-expanded="false">
+  <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#120b07" stroke="#ff7a2f" stroke-width="2"/><path d="M32 10 L45 50 L11 25 L53 25 L19 50 Z" fill="none" stroke="#ffb15c" stroke-width="2"/></svg>
+  <span>Linha do tempo<small>John · 1953–2000</small></span>
+</button>
+<div class="shade" id="shade"></div>
+<aside class="panel" id="panel" role="dialog" aria-label="Linha do tempo de John Constantine">
+  <div class="ph"><h3>Linha do tempo</h3><button class="x" id="closeTl" aria-label="Fechar">×</button></div>
+  <p class="warn">Contém spoilers. Resumo da vida de John, ano a ano.</p>
+  <div class="ptools"><button class="mini" id="tlAll">Abrir todos</button></div>
+  <div class="years" id="years"></div>
+</aside>
+
+<script>
+const SIG={ABR:"Abril",DEV:"Devir",TEQ:"Tudo em Quadrinhos",MEP:"Metal Pesado",ATI:"Atitude",BRA:"Brainstore",PIX:"Pixel",PANINI:"Panini"};
+const R=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+
+/* linhas: i = edições originais; br = onde saiu (null = inédito); by = roteirista convidado; also = outra publicação */
+const DATA=[
+ {era:"Fase Jamie Delano",desc:"1988–91 · o começo, quase todo espalhado por cinco editoras",f:"delano"},
+ {t:"Jamie Delano",s:"1988–91 · 4º no ranking, 37 edições",r:"#1–40",f:"delano",rows:[
+  {i:R(1,6),br:"<i>Monstro do Pântano</i> 12 a 17",e:"ABR",y:"1991",also:"#3 também em <i>Hellblazer – Nas Ruas de Londres</i> (DEV, 2005)"},
+  {i:[7,8],br:"<i>Hellblazer</i> 7",e:"TEQ",y:"1999"},
+  {i:[9,10],br:"<i>Hellblazer</i> 8",e:"TEQ",y:"1999"},
+  {i:[11],br:"<i>Vertigo</i> 5",e:"ABR",y:"1995"},
+  {i:[12],br:"<i>Hellblazer</i> 1",e:"MEP",y:"1998"},
+  {i:[13,14],br:"<i>Hellblazer</i> 14",e:"ATI",y:"1999"},
+  {i:[15,16],br:"<i>Hellblazer</i> 15",e:"ATI",y:"1999"},
+  {i:R(17,24),br:"<i>Hellblazer – A Máquina do Medo</i> 1 a 4",e:"BRA",y:"2000"},
+  {i:[25,26],by:"Grant Morrison, 1990",br:"<i>Hellblazer</i> 2",e:"MEP",y:"1998"},
+  {i:[27],by:"Neil Gaiman, 1990",br:"<i>Hellblazer</i> 1",e:"MEP",y:"1998",also:"também em <i>Nas Ruas de Londres</i> (DEV, 2005) e <i>Neil Gaiman – Dias da Meia-Noite</i> (PIX, 2007)"},
+  {i:R(28,31),br:null},
+  {i:[32],by:"Dick Foreman",br:null},
+  {i:R(33,40),br:null}],
+  note:"Delano volta ao personagem na #84."},
+
+ {era:"Fase Garth Ennis",desc:"1991–94 · a fase mais publicada aqui, entre Vertigo e Metal Pesado",f:"ennis"},
+ {t:"Garth Ennis",s:"1991–94 · 1º no ranking, 47 edições no total",r:"#41–83",f:"ennis",rows:[
+  {i:[41,42],br:"<i>Vertigo</i> 1",e:"ABR",y:"1995"},
+  {i:[43,44],br:"<i>Vertigo</i> 2",e:"ABR",y:"1995"},
+  {i:[45,46],br:"<i>Vertigo</i> 3",e:"ABR",y:"1995"},
+  {i:[47,48],br:"<i>Vertigo</i> 4",e:"ABR",y:"1995"},
+  {i:[49],br:"<i>Vertigo</i> 5",e:"ABR",y:"1995"},
+  {i:[50],br:"<i>Vertigo</i> 11",e:"ABR",y:"1996"},
+  {i:[51],by:"John Smith, 1992",br:null},
+  {i:R(52,55),br:"<i>Hellblazer – Sangue Real</i>",e:"PIX",y:"2008"},
+  {i:[56],br:"<i>Vertigo</i> 8",e:"ABR",y:"1995",also:"e em <i>Nas Ruas de Londres</i> (DEV, 2005)"},
+  {i:[57,58],br:"<i>Hellblazer – Sangue Real</i>",e:"PIX",y:"2008"},
+  {i:[59],br:"<i>Vertigo</i> 8",e:"ABR",y:"1995"},
+  {i:[60,61],br:"<i>Vertigo</i> 9",e:"ABR",y:"1995"},
+  {i:[62],br:"<i>Vertigo</i> 12",e:"ABR",y:"1996"},
+  {i:[63,64],br:"<i>Vertigo</i> 7",e:"MEP",y:"1997"},
+  {i:[65],br:"<i>Vertigo</i> 9",e:"MEP",y:"1998"},
+  {i:[66,67],br:"<i>Vertigo</i> 12",e:"MEP",y:"1998"},
+  {i:[68,69],br:"<i>Hellblazer</i> 3",e:"MEP",y:"1998"},
+  {i:[70,71],br:"<i>Hellblazer</i> 4",e:"MEP",y:"1998"},
+  {i:[72,73],br:"<i>Hellblazer</i> 5",e:"MEP",y:"1998"},
+  {i:[74,75],br:"<i>Hellblazer</i> 6",e:"MEP",y:"1998"},
+  {i:[76,77],br:"<i>Hellblazer</i> 9",e:"MEP",y:"1999",also:"#77 também em <i>Nas Ruas de Londres</i> (DEV, 2005)"},
+  {i:[78,79],br:"<i>Hellblazer</i> 10",e:"MEP",y:"1999"},
+  {i:[80,81],br:"<i>Hellblazer</i> 11",e:"MEP",y:"1999"},
+  {i:[82,83],br:"<i>Hellblazer</i> 12",e:"MEP",y:"1999"}],
+  note:"Ennis volta ao personagem nas #129 a 133."},
+ {t:"Entre fases",s:"Delano e Eddie Campbell assumem por pouco tempo",r:"#84–88",f:"ennis",rows:[
+  {i:[84],by:"Jamie Delano",br:"<i>Hellblazer</i> 13",e:"MEP",y:"1999"},
+  {i:R(85,88),by:"Eddie Campbell",br:"<i>Hellblazer: Noções Perversas</i> 1 e 2",e:"BRA",y:"2001"}]},
+
+ {era:"Fase do meio",desc:"1995–2002 · muita coisa inédita até a Pixel e a Panini",f:"meio"},
+ {t:"Paul Jenkins",s:"1995–98 · 3º no ranking, 40 edições",r:"#89–128",f:"meio",rows:[
+  {i:R(89,96),br:null},
+  {i:[97],br:"<i>Pixel Magazine</i> 4",e:"PIX",y:"2007"},
+  {i:R(98,119),br:null},
+  {i:[120],br:"<i>Pixel Magazine</i> 2",e:"PIX",y:"2007"},
+  {i:R(121,128),br:null}]},
+ {t:"Garth Ennis, a volta",s:"1998–99 · Ennis retorna por cinco edições",r:"#129–133",f:"meio ennis",rows:[
+  {i:R(129,133),br:"<i>Hellblazer</i> 1 a 5",e:"BRA",y:"2002–03"}]},
+ {t:"Warren Ellis",s:"1999 · 9º no ranking, 10 edições",r:"#134–143",f:"meio",rows:[
+  {i:R(134,138),br:"<i>Hellblazer</i> 6 a 10",e:"BRA",y:"2003"},
+  {i:[139],br:null},
+  {i:[140],br:"<i>John Constantine: Hellblazer – Nas Ruas de Londres</i>",e:"DEV",y:"2005"},
+  {i:[141],br:"<i>Pixel Magazine</i> 1",e:"PIX",y:"2007"},
+  {i:[142],br:"<i>Pixel Magazine</i> 3 e 6",e:"PIX",y:"2007"},
+  {i:[143],br:"<i>Pixel Magazine</i> 5",e:"PIX",y:"2007"}]},
+ {t:"Darko Macan",s:"Duas edições de passagem",r:"#144–145",f:"meio",rows:[
+  {i:[144,145],br:null}]},
+ {t:"Brian Azzarello",s:"2000–02 · 6º no ranking, 29 edições",r:"#146–174",f:"meio",rows:[
+  {i:R(146,160),br:"<i>Pixel Magazine</i> 7 a 21",e:"PIX",y:"2007–08"},
+  {i:R(157,163),br:"<i>John Constantine, Hellblazer: Congelado</i>",e:"PANINI",y:"2009"},
+  {i:R(164,169),br:"<i>John Constantine, Hellblazer: Highwater – Pecados do Passado</i>",e:"PANINI",y:"2010"},
+  {i:R(170,174),br:"<i>John Constantine, Hellblazer: Cinzas e Pó na Cidade dos Anjos</i>",e:"PANINI",y:"2010"}],
+  note:"As #157 a 160 saíram duas vezes: na Pixel Magazine e no encadernado Congelado."},
+
+ {era:"Fase final",desc:"2002 em diante · a Vertigo da Panini assume, o resto fica inédito",f:"final"},
+ {t:"Mike Carey",s:"2002–06 · 2º no ranking, 41 edições",r:"#175–215",f:"final",rows:[
+  {i:R(175,215).concat([229]),label:"#175–215 e 229",br:"<i>Vertigo</i>, a partir do nº 1 (mensal)",e:"PANINI",y:"2009–"}]},
+ {t:"Denise Mina",s:"2006–07 · 8º no ranking, 13 edições",r:"#216–228",f:"final",rows:[
+  {i:R(216,228),br:null}]},
+ {t:"Andy Diggle",s:"2007–08 · 7º no ranking, 20 edições",r:"#230–249",f:"final",rows:[
+  {i:R(230,249),br:null}]},
+ {t:"Peter Milligan",s:"2009–13 · 5º no ranking em 2011, ainda contando",r:"#250–300",f:"final",type:"gap",rows:[
+  {i:[250],label:"#250 em diante",br:null}],
+  note:"A matéria só cobre até 2011 e marca tudo a partir da #250 como inédito. As edições seguintes ficam fora da contagem."},
+
+ {era:"Ordem de leitura no Brasil",desc:"As revistas brasileiras na ordem da série original · marque o que já leu",f:"leitura"},
+ {t:"Anos 90",s:"Abril, Metal Pesado, Tudo em Quadrinhos e Atitude",r:"1–19",f:"leitura",read:[
+  "<i>Monstro do Pântano</i> 12 a 17 (ABR, 1991)","<i>Hellblazer</i> 7 (TEQ, 1999)","<i>Hellblazer</i> 8 (TEQ, 1999)",
+  "<i>Vertigo</i> 5 (ABR, 1995)","<i>Hellblazer</i> 1 (MEP, 1998)","<i>Hellblazer</i> 14 e 15 (ATI, 1999)",
+  "<i>Hellblazer – A Máquina do Medo</i> 1 a 4 (BRA, 2000)","<i>Hellblazer</i> 2 (MEP, 1998)","<i>Hellblazer</i> 1 (MEP, 1998)",
+  "<i>Vertigo</i> 1 a 5 (ABR, 1995)","<i>Vertigo</i> 11 (ABR, 1996)","<i>Vertigo</i> 8 (ABR, 1995)",
+  "<i>Hellblazer – Sangue Real</i> (PIX, 2008)","<i>Vertigo</i> 8 e 9 (ABR, 1995)","<i>Vertigo</i> 12 (ABR, 1996)",
+  "<i>Vertigo</i> 7 (MEP, 1997)","<i>Vertigo</i> 9 (MEP, 1998)","<i>Vertigo</i> 12 (MEP, 1998)","<i>Hellblazer</i> 3 a 6 (MEP, 1998)"]},
+ {t:"Virada do século",s:"Metal Pesado, Brainstore e as primeiras Pixel",r:"20–24",f:"leitura",read:[
+  "<i>Hellblazer</i> 9 a 13 (MEP, 1999)","<i>Hellblazer – Noções Perversas</i> 1 e 2 (BRA, 2001)",
+  "<i>Pixel Magazine</i> 4 (PIX, 2007)","<i>Pixel Magazine</i> 2 (PIX, 2007)","<i>Hellblazer</i> 1 a 10 (BRA, 2002–03)"]},
+ {t:"Devir, Pixel e Panini",s:"Do encadernado da Devir até a Vertigo mensal",r:"25–33",f:"leitura",read:[
+  "<i>John Constantine – Hellblazer: Nas Ruas de Londres</i> (DEV, 2005)","<i>Pixel Magazine</i> 1 (PIX, 2007)",
+  "<i>Pixel Magazine</i> 3 e 6 (PIX, 2007)","<i>Pixel Magazine</i> 5 (PIX, 2007)","<i>Pixel Magazine</i> 7 a 21 (PIX, 2007–08)",
+  "<i>John Constantine, Hellblazer: Congelado</i> (PANINI, 2009)","<i>John Constantine, Hellblazer: Highwater – Pecados do Passado</i> (PANINI, 2010)",
+  "<i>John Constantine, Hellblazer: Cinzas e Pó na Cidade dos Anjos</i> (PANINI, 2010)","<i>Vertigo</i> 1 (PANINI, 2009–) em diante"]}
+];
+
+/* resumos da linha do tempo (texto próprio, a partir da matéria) */
+const YEARS=[
+ [1953,"Nasce em Liverpool",["Nasce em 10 de maio. Um irmão gêmeo morre no útero e a mãe, Mary Anne, morre no parto.","O pai, Thomas, passa a culpar John."]],
+ [1961,"Primeira vítima da magia",["Thomas é preso; John e a irmã Cheryl vão morar com os tios em Northampton.","Um coração que John acha num terreno baldio cai numa cabana e mata um andarilho."]],
+ [1962,"Nasce Kit Ryan",["Kit nasce em Belfast."]],
+ [1963,"Papa Meia-Noite",["Papa Meia-Noite mata a própria irmã, Cedella, na Jamaica."]],
+ [1967,"Expulso e em fuga",["Enterra as lembranças ruins num medalhão, numa cápsula do tempo.","Expulso da escola, amaldiçoa o pai com uma morte lenta.","Foge para Londres pela primeira vez e acaba devolvido a Liverpool pela polícia."]],
+ [1968,"Sandman",["Falha ao ajudar Magpie a libertar o Sandman, preso em Wych Cross."]],
+ [1969,"Londres e a magia",["Foge de novo e escapa de um padre enlouquecido pelo Primeiro dos Caídos.","Vai morar com Chas e a mãe dele, Queenie, e forma um grupo de jovens magos."]],
+ [1977,"Membrana Mucosa",["Depois de um show dos Sex Pistols, monta a banda Membrana Mucosa com Gary Lester."]],
+ [1978,"Newcastle",["A banda lança o primeiro single; John conhece Rich Eldridge; nasce a sobrinha Gemma.","O exorcismo em Newcastle dá errado: a alma de Astra vai para o Inferno e John passa quase dois anos internado em Ravenscar."]],
+ [1979,"Salem",["Numa folga do hospício, viaja no tempo com Shade até a caça às bruxas de Salem."]],
+ [1980,"O filho de Harry Cooper",["Fora de Ravenscar, é forçado a ressuscitar o filho de um gângster e prende um demônio ao corpo do menino.","Conhece Kit em Dublin, por meio de Brendan Finn."]],
+ [1983,"Ás dos Winchesters",["Com Brendan, rouba de Papa Meia-Noite uma arma capaz de matar demônios."]],
+ [1984,"O próprio funeral",["Dado como morto após um exorcismo falho, aparece no fim do próprio enterro.","Abriga o anjo Tali e a demônia Elle; o filho dos dois é levado por arcanjos."]],
+ [1985,"Monstro do Pântano e Brujeria",["Conhece o Monstro do Pântano durante a Crise nas Infinitas Terras.","Emma é morta; a guerra contra a Brujeria custa vários amigos."]],
+ [1987,"Gary Lester",["Gary morre em Nova York.","Enfrenta demônios yuppies no dia da terceira vitória de Thatcher."]],
+ [1988,"Nergal e a Máquina do Medo",["Resgata Gemma com Zed e entra na guerra entre a Cruzada da Ressurreição e o Exército da Danação.","Recebe sangue de Nergal e, aos 35 anos, chega à beira do suicídio.","O Monstro usa seu corpo para gerar Tefé; John destrói Nergal e foge de Londres.","Vive com a Massa da Liberdade até a Máquina do Medo, que Zed destrói."]],
+ [1990,"O Homem de Família",["O pai é morto por um assassino em série; John acaba cúmplice da morte do assassino.","Libera o espírito do pai da maldição e descobre que matou o gêmeo no útero.","Apresenta Tim Hunter à magia."]],
+ [1991,"Câncer e o golpe no Inferno",["Descobre um câncer de pulmão terminal.","Engana os três senhores do Inferno para se curar; o Primeiro jura vingança.","Começa o namoro com Kit."]],
+ [1992,"Calibraxis",["Com Nigel Archer, manda de volta ao Inferno um demônio que possuía alguém da família real.","Marca Elle para protegê-la do Primeiro; descobre que Gemma mexe com magia."]],
+ [1993,"Quarenta anos",["Festa com Monstro do Pântano, Zatanna e outros.","Elle arranca o coração do Arcanjo Gabriel.","Kit o deixa; John vai parar na rua e destrói o Rei dos Vampiros."]],
+ [1994,"A vingança do Primeiro",["Um piloto morto da Segunda Guerra o ajuda a se reerguer.","O Primeiro mata seus amigos mais próximos, mas John, com Elle, aparentemente destrói o Diabo."]],
+ [1995,"Buer e o Tempo-Sonho",["Investiga um vírus que desfaz a realidade e aprende magia no Tempo-Sonho aborígene.","Para salvar Syder, filho de Rich, cede parte da alma; o Primeiro volta a governar o Inferno."]],
+ [1996,"Dani Wright",["Aprende a encarar os próprios medos.","No Inferno, descobre que o pai causou a morte da mãe.","Conhece a jornalista Dani Wright."]],
+ [1997,"Rei Artur e o Graal",["Rich descende do Rei Artur; John impede Merlin de achar o Graal.","Tim Hunter encontra a cápsula do tempo de 1967."]],
+ [1998,"A alma vendida",["Elle vira os amigos contra ele; John vende a alma ao Primeiro.","O demônio no filho de Harry Cooper tenta gerar o Anticristo."]],
+ [1999,"Pyotr Konstantin",["Volta a 1648, na Ucrânia, e conhece um antepassado.","A ex Isabel é morta por um mago rival; John parte para a vingança."]],
+ [2000,"Prisão e estrada",["Condenado a 35 anos, vira chefe da cadeia, negocia a saída e parte pelos EUA, começando por Doglick, Virgínia."]]
+];
+
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const chev='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>';
+const lbl=r=>r.label||(r.i.length>1?`#${r.i[0]}–${r.i[r.i.length-1]}`:`#${r.i[0]}`);
+const KEY="hellblazer-br-lidos-v1";
+let lidos=new Set();
+try{lidos=new Set(JSON.parse(localStorage.getItem(KEY)||"[]"))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...lidos]))}catch(e){}};
+const IKEY="hellblazer-lidos-v1";
+let edLidas=new Set();
+try{edLidas=new Set(JSON.parse(localStorage.getItem(IKEY)||"[]"))}catch(e){}
+const saveI=()=>{try{localStorage.setItem(IKEY,JSON.stringify([...edLidas]))}catch(e){}};
+
+/* contagens */
+const pubSet=new Set(),inedSet=new Set();
+DATA.forEach(d=>(d.rows||[]).forEach(r=>{if(d.type==="gap")return;r.i.forEach(n=>(r.br?pubSet:inedSet).add(n))}));
+pubSet.forEach(n=>inedSet.delete(n));
+const cov=pubSet.size+inedSet.size;
+document.getElementById('stats').innerHTML=
+ `<div class="stat"><b>${pubSet.size}</b><small>edições publicadas</small></div>
+  <div class="stat"><b>${inedSet.size}</b><small>inéditas</small></div>
+  <div class="stat"><b>#1–249</b><small>cobertas pela matéria</small></div>`;
+document.getElementById('bigbar').innerHTML=`<span class="pub" style="width:${pubSet.size/cov*100}%"></span><span class="ined" style="width:${inedSet.size/cov*100}%"></span>`;
+
+let rid=0;const allReads=[];
+const tl=document.getElementById('tl');
+tl.innerHTML=DATA.map((d,k)=>{
+  if(d.era) return `<section class="era" data-f="${d.f}"><h2>${d.era}</h2><p>${d.desc}</p></section>`;
+  let inner="",sub=d.s,bar="";
+  if(d.rows){
+    const p=new Set(),u=new Set();
+    d.rows.forEach(r=>r.i.forEach(n=>(r.br?p:u).add(n)));p.forEach(n=>u.delete(n));
+    if(d.type!=="gap"){
+      sub+=` · <span class="xn"></span>`;
+      sub+=` · ${p.size} publicadas${u.size?`, ${u.size} inéditas`:""}`;
+      bar=`<div class="minibar"><span class="pub rb" style="width:0%;background:var(--ok)"></span></div><div class="minibar"><span class="pub" style="width:${p.size/(p.size+u.size)*100}%"></span><span class="ined" style="width:${u.size/(p.size+u.size)*100}%"></span></div>`;
+    }
+    if(d.type!=="gap"){d.iss=[...new Set(d.rows.flatMap(r=>r.i))];inner=`<div class="arcbar"><div class="rbar"><span></span></div><span class="cnt"></span><button class="mini markIss">Marcar todas</button></div>`}
+    inner+=`<ul class="rows">${d.rows.map((r,j)=>`<li class="row${r.by?' fill':''}" data-iss="${d.type==="gap"?"":r.i.join(",")}">${d.type==="gap"?'<span class="nobox"></span>':`<input type="checkbox" id="e${k}_${j}"><label class="box" for="e${k}_${j}" aria-label="Marcar ${lbl(r)} como lida"></label>`}<span class="iss">${lbl(r)}</span><span class="br">${
+      r.br?`${r.br}<span class="tag" title="${SIG[r.e]}">${r.e} · ${r.y}</span>`:`<span class="tag ined">Inédito</span>`}${
+      r.by?`<span class="by">${esc(r.by)}</span>`:""}${r.also?`<span class="also">${r.also}</span>`:""}</span></li>`).join("")}</ul>`;
+  } else {
+    const items=d.read.map(h=>{const id=++rid;allReads.push(id);return {id,h}});
+    d.ids=items.map(x=>x.id);
+    inner=`<div class="arcbar"><div class="rbar"><span></span></div><span class="cnt"></span><button class="mini markAll">Marcar todas</button></div>
+      <ul class="reads">${items.map(x=>`<li class="rd" data-id="${x.id}"><span class="n">${x.id}</span>
+        <input type="checkbox" id="r${x.id}"><span class="box" aria-hidden="true"></span><label for="r${x.id}">${x.h}</label></li>`).join("")}</ul>`;
+    sub+=` · ${items.length} itens`;
+    bar=`<div class="minibar"><span class="pub rb" style="width:0%;background:var(--ok)"></span></div>`;
+  }
+  return `<article class="arc ${d.type||''}" data-f="${d.f}" data-k="${k}">
+    <button class="head" aria-expanded="false" aria-controls="b${k}">
+      <div class="t"><b>${d.t}<span class="ck"></span></b><small>${sub}</small>${bar}</div>
+      <span class="range">${d.r}</span>${chev}
+    </button>
+    <div class="body" id="b${k}"><div><div class="inner">${inner}${d.note?`<p class="note">${d.note}</p>`:""}</div></div></div>
+  </article>`;
+}).join('');
+
+/* leitura */
+function refresh(){
+  document.querySelectorAll('.rd').forEach(li=>{const on=lidos.has(+li.dataset.id);li.classList.toggle('read',on);li.querySelector('input').checked=on});
+  document.querySelectorAll('.arc').forEach(a=>{
+    const d=DATA[a.dataset.k];if(!d.ids)return;
+    const n=d.ids.filter(i=>lidos.has(i)).length,pct=n/d.ids.length*100;
+    a.querySelector('.inner .rbar span').style.width=pct+"%";
+    a.querySelector('.rb').style.width=pct+"%";
+    a.querySelector('.cnt').textContent=`${n}/${d.ids.length} lidas`;
+    a.querySelector('.markAll').textContent=n===d.ids.length?"Desmarcar todas":"Marcar todas";
+    a.classList.toggle('done',n===d.ids.length);
+    a.querySelector('.ck').textContent=n===d.ids.length?" ✓":"";
+  });
+  document.querySelectorAll('.row[data-iss]').forEach(li=>{if(!li.dataset.iss)return;const on=li.dataset.iss.split(',').every(n=>edLidas.has(+n));li.classList.toggle('read',on);li.querySelector('input').checked=on});
+  document.querySelectorAll('.arc').forEach(a=>{
+    const d=DATA[a.dataset.k];if(!d.iss)return;
+    const n=d.iss.filter(i=>edLidas.has(i)).length,N=d.iss.length,pct=n/N*100;
+    a.querySelector('.inner .rbar span').style.width=pct+"%";a.querySelector('.rb').style.width=pct+"%";
+    a.querySelector('.cnt').textContent=`${n}/${N} lidas`;a.querySelector('.xn').textContent=`${n}/${N} lidas`;
+    a.querySelector('.markIss').textContent=n===N?"Desmarcar todas":"Marcar todas";
+    a.classList.toggle('done',n===N);a.querySelector('.ck').textContent=n===N?" ✓":"";
+  });
+  const ei=cov,en=[...edLidas].filter(n=>n>=1&&n<=249).length;
+  document.getElementById('issTxt').textContent=`${en} de ${ei} edições lidas · ${Math.round(en/ei*100)}%`;
+  document.getElementById('issBar').style.width=(en/ei*100)+"%";
+  const t=allReads.filter(i=>lidos.has(i)).length;
+  document.getElementById('readTxt').textContent=`${t} de ${allReads.length} revistas lidas · ${Math.round(t/allReads.length*100)}%`;
+  document.getElementById('readBar').style.width=(t/allReads.length*100)+"%";
+}
+tl.addEventListener('change',e=>{const ro=e.target.closest('.row');if(ro){ro.dataset.iss.split(',').forEach(n=>e.target.checked?edLidas.add(+n):edLidas.delete(+n));saveI();refresh();return}
+  const li=e.target.closest('.rd');if(!li)return;const id=+li.dataset.id;e.target.checked?lidos.add(id):lidos.delete(id);save();refresh()});
+tl.addEventListener('click',e=>{const m=e.target.closest('.markIss');if(!m)return;const d=DATA[m.closest('.arc').dataset.k];const all=d.iss.every(i=>edLidas.has(i));d.iss.forEach(i=>all?edLidas.delete(i):edLidas.add(i));saveI();refresh()});
+tl.addEventListener('click',e=>{const b=e.target.closest('.markAll');if(!b)return;
+  const d=DATA[b.closest('.arc').dataset.k];const all=d.ids.every(i=>lidos.has(i));d.ids.forEach(i=>all?lidos.delete(i):lidos.add(i));save();refresh()});
+
+/* abrir/fechar e filtros */
+const arcs=[...document.querySelectorAll('.arc')];
+const setOpen=(a,on)=>{a.classList.toggle('open',on);a.querySelector('.head').setAttribute('aria-expanded',on)};
+arcs.forEach(a=>a.querySelector('.head').addEventListener('click',()=>setOpen(a,!a.classList.contains('open'))));
+const tAll=document.getElementById('toggleAll');
+tAll.addEventListener('click',()=>{const vis=arcs.filter(a=>a.style.display!=='none');const o=!vis.every(a=>a.classList.contains('open'));
+  vis.forEach(a=>setOpen(a,o));tAll.textContent=o?'Fechar todos':'Abrir todos'});
+document.querySelectorAll('#filters .btn').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#filters .btn').forEach(x=>x.classList.toggle('on',x===b));
+  const f=b.dataset.f;
+  document.querySelectorAll('#tl [data-f]').forEach(el=>el.style.display=(f==='all'||el.dataset.f.split(' ').includes(f))?'':'none');
+  tAll.textContent='Abrir todos';
+}));
+const hr=document.getElementById('hideRead');
+hr.addEventListener('click',()=>{const on=tl.classList.toggle('hideRead');hr.classList.toggle('on',on);hr.setAttribute('aria-pressed',on)});
+
+document.getElementById('siglas').innerHTML=Object.entries(SIG).map(([k,v])=>`<span><b>${k}</b>${v}</span>`).join("");
+
+/* painel da linha do tempo */
+const yrs=document.getElementById('years');
+yrs.innerHTML=YEARS.map(([y,h,b])=>`<div class="yr"><button class="yh" aria-expanded="false"><b>${y}</b><span>${h}</span>${chev}</button>
+  <div class="yb"><div><ul>${b.map(x=>`<li>${x}</li>`).join("")}</ul></div></div></div>`).join("")+
+  `<p class="pend">Daqui em diante, a história segue em Congelado e na Vertigo mensal da Panini.</p>`;
+const yrEls=[...yrs.querySelectorAll('.yr')];
+const yOpen=(el,on)=>{el.classList.toggle('open',on);el.querySelector('.yh').setAttribute('aria-expanded',on)};
+yrEls.forEach(el=>el.querySelector('.yh').addEventListener('click',()=>yOpen(el,!el.classList.contains('open'))));
+const tlAll=document.getElementById('tlAll');
+tlAll.addEventListener('click',()=>{const o=!yrEls.every(e=>e.classList.contains('open'));yrEls.forEach(e=>yOpen(e,o));tlAll.textContent=o?'Fechar todos':'Abrir todos'});
+const fab=document.getElementById('fab');
+const openTl=on=>{document.body.classList.toggle('tl-open',on);fab.setAttribute('aria-expanded',on);if(on)document.getElementById('closeTl').focus();else fab.focus()};
+fab.addEventListener('click',()=>openTl(true));
+document.getElementById('closeTl').addEventListener('click',()=>openTl(false));
+document.getElementById('shade').addEventListener('click',()=>openTl(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('tl-open'))openTl(false)});
+
+refresh();
+</script>
+</body>
+</html>
